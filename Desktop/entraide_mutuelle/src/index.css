@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: all;
+}
+
+:root {
+  --app-bg-a: #f4f8ff;
+  --app-bg-b: #eefbf8;
+  --app-bg-c: #f8f4ff;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12), transparent 28%),
+    radial-gradient(circle at 85% 10%, rgba(20, 184, 166, 0.12), transparent 24%),
+    linear-gradient(140deg, var(--app-bg-a), var(--app-bg-b) 55%, var(--app-bg-c));
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.admin-hero {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+}
+
+.admin-card {
+  border: 1px solid rgba(59, 130, 246, 0.12);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 35px rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="emerald"] {
+  body {
+    background-color: #f1f1fe;
+  }
+}

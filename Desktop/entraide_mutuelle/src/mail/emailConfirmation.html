@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Confirmation d'inscription</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f5;
+        color: #333;
+        margin: 0;
+        padding: 20px;
+      }
+      .logo-box{
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      .container {
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 30px;
+        border:solid 2px #3F83F8;
+        border-radius: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      }
+      .button {
+        display: inline-block;
+        padding: 12px 25px;
+        background-color: #3F83F8;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        margin-top: 20px;
+      }
+      .footer {
+        font-size: 12px;
+        color: #888;
+        margin-top: 30px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="logo-box">
+        <img src="https://entraide.essitechgroup.com/essitechcourt.png" alt="Logo ESSITECH" style="width: 5rem;"/>
+      </div>
+      
+      <h2>Bienvenue sur notre plateforme !</h2>
+      <p>Hello,</p>
+
+      <p>Merci de vous être inscrit(e) sur la plateforme d' <strong>Essitech Entraide Mutuelle</strong>.</p>
+      <p>Pour activer votre compte, veuillez cliquer sur le bouton ci-dessous :</p>
+
+      <a href="{{confirmationUrl}}" class="button">Confirmer mon inscription</a>
+
+      <p style="margin-top: 30px;">Ce lien est valable pour une durée limitée. Si vous ne vous êtes pas inscrit(e), vous pouvez ignorer ce message.</p>
+
+      <div class="footer">
+        &copy; {{year}} ESSITECH Entraide Mutuelle. Tous droits réservés.
+      </div>
+    </div>
+  </body>
+</html>
