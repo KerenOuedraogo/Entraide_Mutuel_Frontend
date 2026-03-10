@@ -11,8 +11,15 @@ export default function AdminRoute () {
    * *************************************************************************
    */
   const role = sessionStorage.getItem("role");
+  const normalizedRole = (role || '').trim().toLowerCase();
+  const isAdminRole =
+    normalizedRole === 'admin' ||
+    normalizedRole === 'super admin' ||
+    normalizedRole === 'superadmin' ||
+    normalizedRole === 'role_admin' ||
+    normalizedRole === 'role_super_admin';
 
-  if (role === "Admin" || role === "Super admin"){
+  if (isAdminRole){
     return <Outlet/>
   }
 

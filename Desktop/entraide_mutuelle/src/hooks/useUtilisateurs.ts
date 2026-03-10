@@ -36,18 +36,66 @@ export const useCreateUserByAdmin = () => {
   const [loadingCreateUserByAdmin, setLoadingCreateUserByAdmin] = useState(false);
   const [errorCreateUserByAdmin, setErrorCreateUserByAdmin] = useState<string | null>(null);
 
+  const getBackendErrorMessage = (err: any) => {
+    if (!err) return "Erreur lors de la création du profil utilisateur";
+    if (axios.isAxiosError(err)) {
+      return (
+        err.response?.data?.message ||
+        err.response?.data?.debugMessage ||
+        err.response?.data?.error ||
+        err.message ||
+        "Erreur lors de la création du profil utilisateur"
+      );
+    }
+    return err.message || "Erreur lors de la création du profil utilisateur";
+  };
+
+  const sanitizePayload = (utilisateur: any) => {
+    const payload = {
+      ...utilisateur,
+      telephone: String(utilisateur?.telephone || "").replace(/\s+/g, ""),
+      dateNaissance: utilisateur?.dateNaissance || null,
+      competences: Array.isArray(utilisateur?.competences) ? utilisateur.competences : [],
+    };
+
+    if (!payload.dateNaissance) {
+      delete payload.dateNaissance;
+    }
+
+    if (!payload.competences?.length) {
+      delete payload.competences;
+    }
+
+    return payload;
+  };
+
   const createUserByAdmin = async (utilisateur) => {
     setSuccessCreateUserByAdmin(null);
     setLoadingCreateUserByAdmin(true);
     setErrorCreateUserByAdmin(null);
 
-    try {
-      const response = await axiosInstance.post("/users/register", utilisateur);
-      setSuccessCreateUserByAdmin(response.data);
-    } catch (err: any) {
+    const token = sessionStorage.getItem("token");
+    if (!token || token === "demo-token") {
       setErrorCreateUserByAdmin(
-        err.message || "Erreur lors de la création du profil utilisateur"
+        "Session non authentifiee pour le backend. Connectez-vous avec un vrai compte admin (pas en mode demo)."
       );
+      setLoadingCreateUserByAdmin(false);
+      return;
+    }
+
+    try {
+      const cleanPayload = sanitizePayload(utilisateur);
+      const response = await axiosInstance.post("/users/register", cleanPayload);
+      setSuccessCreateUserByAdmin(response.data);
+    } catch (firstErr: any) {
+      try {
+        // Fallback pour certains backends qui exposent la creation admin sur /users/create.
+        const cleanPayload = sanitizePayload(utilisateur);
+        const response = await axiosInstance.post("/users/create", cleanPayload);
+        setSuccessCreateUserByAdmin(response.data);
+      } catch (secondErr: any) {
+        setErrorCreateUserByAdmin(getBackendErrorMessage(secondErr) || getBackendErrorMessage(firstErr));
+      }
     } finally {
       setLoadingCreateUserByAdmin(false);
     }
@@ -132,6 +180,45 @@ export const useUpdateUser = () => {
   };
 
   return { updateUser, successUpdateUser, errorUpdateUser };
+};
+
+export const useAdminUpdateUser = () => {
+  const [successAdminUpdateUser, setSuccessAdminUpdateUser] = useState<string | null>(null);
+  const [loadingAdminUpdateUser, setLoadingAdminUpdateUser] = useState(false);
+  const [errorAdminUpdateUser, setErrorAdminUpdateUser] = useState<string | null>(null);
+
+  const updateUserByAdmin = async (idUser: string | number, infos: any) => {
+    setSuccessAdminUpdateUser(null);
+    setErrorAdminUpdateUser(null);
+    setLoadingAdminUpdateUser(true);
+
+    try {
+      const response = await axiosInstance.patch(`/users/${idUser}`, infos);
+      setSuccessAdminUpdateUser(response.data);
+    } catch (patchErr: any) {
+      try {
+        const response = await axiosInstance.put(`/users/${idUser}`, infos);
+        setSuccessAdminUpdateUser(response.data);
+      } catch (putErr: any) {
+        const errorMessage =
+          putErr?.response?.data?.message ||
+          patchErr?.response?.data?.message ||
+          putErr?.message ||
+          patchErr?.message ||
+          "Erreur lors de la mise a jour du profil utilisateur";
+        setErrorAdminUpdateUser(errorMessage);
+      }
+    } finally {
+      setLoadingAdminUpdateUser(false);
+    }
+  };
+
+  return {
+    updateUserByAdmin,
+    successAdminUpdateUser,
+    loadingAdminUpdateUser,
+    errorAdminUpdateUser,
+  };
 };
 
 export const useDesactivateUser = () => {

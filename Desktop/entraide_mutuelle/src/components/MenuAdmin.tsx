@@ -66,6 +66,11 @@ const MenuAdmin = () => {
             <h2>Gestion des services</h2>
           </Link>
 
+          <Link to="/admin/creation-service" className='flex items-center gap-2 md:text-lg font-semibold border-b-2 border-secondary py-5 hover:text-secondary transition-colors'>
+            <Wrench className='size-5' />
+            <h2>Ajouter service admin</h2>
+          </Link>
+
           <Link to="/gestion-du-yennenga" className='flex items-center gap-2 md:text-lg font-semibold border-b-2 border-secondary py-5 hover:text-secondary transition-colors'>
             <WalletCards className='size-5' />
             <h2>Gestion du Yennenga</h2>

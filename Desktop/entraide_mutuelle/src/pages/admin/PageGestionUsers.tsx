@@ -160,8 +160,13 @@ const PageGestionUsers = () => {
                   <span className='font-serif text-sm md:text-lg'>Rôle: </span> <span className='font-semibold text-secondary text-xs md:text-base flex items-center gap-1'><ShieldUser className='size-4' /> {utilisateur.role || 'Utilisateur'}</span>
                 </div>
                 <div className='flex justify-end mt-4'>
-                  {utilisateur.actif ? <button className='btn btn-sm md:btn-md btn-accent h-8' onClick={()=> { setActionUserId(utilisateur.id); desactivateUser(utilisateur.id)}}>Désactiver compte</button> 
-                  : <button className='btn btn-sm md:btn-md btn-accent h-8' onClick={()=> { setActionUserId(utilisateur.id); activateUser(utilisateur.id)}}>Activer compte</button>}
+                  <div className='flex flex-wrap justify-end gap-2'>
+                    <Link to={`/admin/modifier-utilisateur/${utilisateur.id}`} className='btn btn-sm md:btn-md btn-secondary h-8'>
+                      Modifier
+                    </Link>
+                    {utilisateur.actif ? <button className='btn btn-sm md:btn-md btn-accent h-8' onClick={()=> { setActionUserId(utilisateur.id); desactivateUser(utilisateur.id)}}>Désactiver compte</button> 
+                    : <button className='btn btn-sm md:btn-md btn-accent h-8' onClick={()=> { setActionUserId(utilisateur.id); activateUser(utilisateur.id)}}>Activer compte</button>}
+                  </div>
                 </div>
                 
               </div>

@@ -86,10 +86,17 @@ const PageCreationProfilUtilisateur = () => {
 
   const onSubmit = (data: any) => {
     const payload = {
-      ...formData,
-      ...data,
-      competences: selectedCategorie,
+      nom: data.nom,
+      prenom: data.prenom,
+      sexe: data.sexe,
       role: data.role,
+      dateNaissance: data.dateNaissance || null,
+      telephone: String(data.telephone || '').replace(/\s+/g, ''),
+      adresse: data.adresse,
+      competences: selectedCategorie,
+      email: data.email,
+      username: data.username,
+      password: data.password,
     };
     createUserByAdmin(payload);
   };
@@ -102,7 +109,7 @@ const PageCreationProfilUtilisateur = () => {
       }, 1200);
     }
     if (errorCreateUserByAdmin) {
-      toast.error("Erreur lors de la création du profil");
+      toast.error(errorCreateUserByAdmin);
     }
   }, [successCreateUserByAdmin, errorCreateUserByAdmin, navigate]);
 

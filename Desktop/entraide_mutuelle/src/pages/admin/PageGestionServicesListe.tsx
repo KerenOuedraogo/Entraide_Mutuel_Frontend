@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { useListService } from '../../hooks/useServices'
+import { useEffect, useState } from 'react'
+import { useDeleteService, useListService } from '../../hooks/useServices'
 import MenuAdmin from '../../components/MenuAdmin'
 import { Pencil, Trash2, Eye } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useGetPhotoServ } from '../../hooks/usePhotos'
 import { truncate } from '../../components/fonctionsUtilitaires'
+import toast from 'react-hot-toast'
 
 interface Service {
   id: number;
@@ -20,13 +21,37 @@ interface Service {
 
 const PageGestionServicesListe = () => {
   const { listServ } = useListService()
+  const { deleteService, loadingDelete, successDelete, errorDelete } = useDeleteService()
+  const [servicesState, setServicesState] = useState<Service[]>([])
   const [selectedService, setSelectedService] = useState<Service | null>(null)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null)
 
-  const handleDelete = () => {
-    // La suppression sera gérée par le modal
+  useEffect(() => {
+    setServicesState((listServ as Service[]) || [])
+  }, [listServ])
+
+  const handleDelete = async () => {
+    if (!selectedService) return
+
+    setPendingDeleteId(selectedService.id)
+    await deleteService(selectedService.id)
     setShowDeleteModal(false)
+    setSelectedService(null)
   }
+
+  useEffect(() => {
+    if (successDelete && pendingDeleteId !== null) {
+      setServicesState((prev) => prev.filter((service) => service.id !== pendingDeleteId))
+      toast.success('Service supprimé avec succès')
+      setPendingDeleteId(null)
+    }
+
+    if (errorDelete) {
+      toast.error('Erreur lors de la suppression du service')
+      setPendingDeleteId(null)
+    }
+  }, [successDelete, errorDelete, pendingDeleteId])
 
   return (
     <div className="min-h-screen p-5 flex flex-col gap-4 overflow-y-auto scroll-smooth">
@@ -35,7 +60,7 @@ const PageGestionServicesListe = () => {
       <div className="mt-28">
         <div className="mb-8">
           <h1 className="text-2xl md:text-4xl font-bold mb-2">Gestion des Services</h1>
-          <p className="text-gray-600">Total: {listServ.length} services</p>
+          <p className="text-gray-600">Total: {servicesState.length} services</p>
         </div>
 
         {/* Table pour desktop */}
@@ -51,7 +76,7 @@ const PageGestionServicesListe = () => {
               </tr>
             </thead>
             <tbody>
-              {listServ.map((service: Service) => (
+              {servicesState.map((service: Service) => (
                 <tr key={service.id} className="border-b hover:bg-gray-100">
                   <td className="p-3 font-semibold">{service.libelle}</td>
                   <td className="p-3">{service.vendeurUsername}</td>
@@ -86,7 +111,7 @@ const PageGestionServicesListe = () => {
 
         {/* Cards pour mobile */}
         <div className="md:hidden flex flex-col gap-4">
-          {listServ.map((service: Service) => (
+          {servicesState.map((service: Service) => (
             <ServiceMobileCard key={service.id} service={service} onDelete={() => {
               setSelectedService(service)
               setShowDeleteModal(true)
@@ -114,10 +139,11 @@ const PageGestionServicesListe = () => {
                 Annuler
               </button>
               <button
+                disabled={loadingDelete}
                 onClick={handleDelete}
                 className="btn btn-sm md:btn-md btn-error"
               >
-                Supprimer
+                {loadingDelete ? 'Suppression...' : 'Supprimer'}
               </button>
             </div>
           </div>

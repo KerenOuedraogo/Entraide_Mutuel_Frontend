@@ -11,6 +11,12 @@ const PageGestionServiceAdmin = () => {
 
   const cards = [
     {
+      to: '/admin/creation-service',
+      title: 'Ajouter un service (admin)',
+      icon: BriefcaseBusiness,
+      style: 'from-emerald-700 via-teal-500 to-cyan-500',
+    },
+    {
       to: '/gestion-des-services-liste',
       title: 'Gerer tous les services',
       icon: BriefcaseBusiness,

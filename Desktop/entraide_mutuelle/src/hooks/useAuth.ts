@@ -11,7 +11,7 @@ export const useAuth = () => {
   const [loadingLoginUser, setLoadingLoginUser] = useState(false);
   const [errorMessageLoginUser, setErrorMessageLoginUser] = useState<string | null>(null);
 
-  const loginUser = async (data: LoginData) => {
+  const loginUser = async (data: LoginData, loginAs?: 'Utilisateur' | 'Admin') => {
     setLoadingLoginUser(true);
     setErrorMessageLoginUser(null);
 
@@ -21,16 +21,39 @@ export const useAuth = () => {
       const username = response.data.compteUtilisateur.username;
       const userId = response.data.compteUtilisateur.id;
       const role = response.data.compteUtilisateur.role;
+      const normalizedRole = String(role || '').trim().toLowerCase();
+      const isAdminRole =
+        normalizedRole === 'admin' ||
+        normalizedRole === 'super admin' ||
+        normalizedRole === 'superadmin' ||
+        normalizedRole === 'role_admin' ||
+        normalizedRole === 'role_super_admin';
+      const isUserRole =
+        normalizedRole === 'utilisateur' ||
+        normalizedRole === 'user' ||
+        normalizedRole === 'role_user';
 
       console.log(response);
       console.log(response.data);
 
+      if (loginAs === 'Admin' && !isAdminRole) {
+        setErrorMessageLoginUser("Ce compte n'a pas les droits administrateur");
+        return;
+      }
+
+      if (loginAs === 'Utilisateur' && !isUserRole) {
+        setErrorMessageLoginUser("Ce compte n'est pas un compte utilisateur standard");
+        return;
+      }
+
       login(token, username, userId, role);
 
-      if (role === "Admin" || role === "Super admin") {
+      if (isAdminRole) {
         navigate("/tableau-de-bord-admin");
-      } else if (role === "Utilisateur") {
+      } else if (isUserRole) {
         navigate("/accueil");
+      } else {
+        setErrorMessageLoginUser("Role du compte non reconnu");
       }
 
     } catch (err: any) {

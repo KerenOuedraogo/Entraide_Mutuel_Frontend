@@ -50,6 +50,8 @@ import PageGestionServicesListe from '../pages/admin/PageGestionServicesListe'
 import PageModifierService from '../pages/admin/PageModifierService'
 import PageGestionCommission from '../pages/admin/PageGestionCommission'
 import PageCreationProfilUtilisateur from '../pages/admin/PageCreationProfilUtilisateur'
+import PageModifierUtilisateurAdmin from '../pages/admin/PageModifierUtilisateurAdmin'
+import PageCreationServiceAdmin from '../pages/admin/PageCreationServiceAdmin'
 
 
 export default function AppRoutes() {
@@ -71,6 +73,7 @@ export default function AppRoutes() {
           <Route path='/statistiques-admin' element={<PageStatistiquesAdmin />} />
           
           <Route path="/gestion-des-services" element={<PageGestionServiceAdmin />} />
+          <Route path="/admin/creation-service" element={<PageCreationServiceAdmin />} />
           <Route path="/gestion-des-services-liste" element={<PageGestionServicesListe />} />
           <Route path="/admin/modifier-service/:id" element={<PageModifierService />} />
           <Route path="/gestion-des-commissions" element={<PageGestionCommission />} />
@@ -78,6 +81,7 @@ export default function AppRoutes() {
           <Route path="/nouvelle-categorie" element={<PageCategorieAdmin />} />
 
           <Route path='/gestion-des-utilisateurs' element={<PageGestionUsers />} />
+          <Route path='/admin/modifier-utilisateur/:id' element={<PageModifierUtilisateurAdmin />} />
           <Route path='/creation-profil-utilisateur' element={<PageCreationProfilUtilisateur />} />
 
           <Route path='/historique-des-transactions' element={<PageTransactionsHistoriqAdmin />} />

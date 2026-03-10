@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import { useLogginUser } from "../hooks/useUtilisateurs"
 import { useAuth } from "../hooks/useAuth"
+import { useAuthContext } from "../context/AuthContext"
 import { LoginData } from "../types/loginDataType"
 
 
@@ -41,15 +42,29 @@ export default function Login() {
   })
 
   const { loginUser, loadingLoginUser, errorMessageLoginUser } = useAuth();
+  const { login } = useAuthContext();
+  const navigate = useNavigate();
+  const [loginAs, setLoginAs] = useState<'Utilisateur' | 'Admin'>('Utilisateur');
 
   const [showPassword, setShowPassword] = useState(false);
 
 
   const onSubmit = (data: LoginData) => {
     data = formData;
-    loginUser(data);
+    loginUser(data, loginAs);
 
     reset();
+  };
+
+  const loginAsDemo = (targetRole: 'Admin' | 'Utilisateur') => {
+    const demoUsername = targetRole === 'Admin' ? 'demo.admin' : 'demo.user';
+    login('demo-token', demoUsername, 0, targetRole);
+
+    if (targetRole === 'Admin') {
+      navigate('/tableau-de-bord-admin');
+    } else {
+      navigate('/accueil');
+    }
   };
 
   return (
@@ -81,6 +96,31 @@ export default function Login() {
             <form className="space-x-4 md:space-x-0 space-y-7" onSubmit={handleSubmit(onSubmit)}>
               <div>
                 <div className="flex flex-col">
+                  <h3 className="text-sm md:text-base font-bold">Se connecter en tant que</h3>
+                  <div className="flex w-xs rounded-xl border border-secondary p-1 bg-base-100 gap-1">
+                    <button
+                      type="button"
+                      className={`btn btn-sm flex-1 ${loginAs === 'Utilisateur' ? 'btn-secondary' : 'btn-ghost'}`}
+                      onClick={() => setLoginAs('Utilisateur')}
+                    >
+                      Utilisateur
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm flex-1 ${loginAs === 'Admin' ? 'btn-secondary' : 'btn-ghost'}`}
+                      onClick={() => setLoginAs('Admin')}
+                    >
+                      Admin
+                    </button>
+                  </div>
+                  <p className="text-xs text-secondary mt-2">
+                    Vous avez choisi: <span className="font-bold">{loginAs}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex flex-col">
                   <h3 className="text-sm md:text-base font-bold">Email</h3>
                   <input type="text" id="email" {...register("email")} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="input input-secondary w-xs" placeholder="Entrer votre email" />
                 </div>
@@ -101,6 +141,21 @@ export default function Login() {
                 <button type="submit" disabled={loadingLoginUser} className='btn btn-md btn-secondary'>Se connecter</button>
                 <h3 className="text-secondary font-semibold text-xs md:text-sm mt-3">Vous n'avez pas de compte? <span className="underline"> <Link to="/inscription">Inscrivez-vous!</Link> </span></h3>
               </div>
+
+              {import.meta.env.DEV && (
+                <div className="rounded-xl border border-secondary/30 p-3 bg-secondary/5">
+                  <p className="text-xs font-semibold text-secondary mb-2">Mode demonstration (sans backend)</p>
+                  <p className="text-xs mb-2">Permet de voir les interfaces, mais les operations API (creation profil, etc.) seront refusees par le backend.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="btn btn-sm btn-outline" onClick={() => loginAsDemo('Utilisateur')}>
+                      Demo Utilisateur
+                    </button>
+                    <button type="button" className="btn btn-sm btn-outline" onClick={() => loginAsDemo('Admin')}>
+                      Demo Admin
+                    </button>
+                  </div>
+                </div>
+              )}
 
             </form>
           </div>

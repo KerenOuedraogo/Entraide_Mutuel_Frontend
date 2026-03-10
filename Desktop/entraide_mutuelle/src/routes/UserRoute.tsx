@@ -12,8 +12,10 @@ export default function UserRoute(){
    * *************************************************************************
    */
   const role = sessionStorage.getItem("role");
+  const normalizedRole = (role || '').trim().toLowerCase();
+  const isUserRole = normalizedRole === 'utilisateur' || normalizedRole === 'user' || normalizedRole === 'role_user';
 
-  if (role==="Utilisateur"){
+  if (isUserRole){
     return <Outlet/>
   }
 
