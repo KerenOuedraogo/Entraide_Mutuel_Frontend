@@ -1,4 +1,4 @@
-import { EqualApproximately } from 'lucide-react'
+import { EqualApproximately, Eye, EyeOff, KeyRound, ShieldCheck, WalletCards } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Menu from '../components/Menu';
@@ -6,6 +6,9 @@ import { useGetSolde } from '../hooks/usePortefeuille';
 import { useGetYennenga } from '../hooks/useYennenga';
 import CourbeYennenga from '../components/CourbeYennenga';
 import toast from "react-hot-toast";
+import { useListTransaction } from '../hooks/useTransactions';
+import dayjs from 'dayjs';
+import { formatDate } from '../components/fonctionsUtilitaires';
 
 const PagePortefeuille = () => {
   const [password, setPassword] = useState("");
@@ -15,13 +18,16 @@ const PagePortefeuille = () => {
       : null
   );
 
-  const { solde, errorGetSolde, errorMessageGetSolde } = useGetSolde(submittedPassword);
+  const { solde, errorGetSolde, errorMessageGetSolde, loadingGetSolde } = useGetSolde(submittedPassword);
   const { valeurYennenga } = useGetYennenga();
+  const { listTransaction } = useListTransaction();
+  const [period, setPeriod] = useState<7 | 30>(7);
 
   const username = sessionStorage.getItem("username");
   const id = sessionStorage.getItem("userId");
 
   const isPasswordVerified = sessionStorage.getItem("passwordVerifiedYennenga") === "true";
+  const [showBalance, setShowBalance] = useState(false);
 
   // Sauvegarder le solde si valide
   useEffect(() => {
@@ -59,12 +65,99 @@ const PagePortefeuille = () => {
     (document.getElementById("modal_input_password") as HTMLDialogElement)?.close();
   };
 
+  const filteredTransactions = listTransaction.filter((trans: any) => {
+    const date = new Date(trans.date);
+    if (Number.isNaN(date.getTime())) return true;
+    return dayjs().diff(dayjs(date), 'day') <= period;
+  });
+
+  const stats = React.useMemo(() => {
+    const success = filteredTransactions.filter((t: any) => String(t.statut || '').toLowerCase().includes('réuss') || String(t.statut || '').toLowerCase().includes('reuss')).length;
+    const pending = filteredTransactions.filter((t: any) => String(t.statut || '').toLowerCase().includes('attente')).length;
+    const spent = filteredTransactions
+      .filter((t: any) => t.type === 'Demande' || t.type === 'Abonnement')
+      .reduce((sum: number, t: any) => sum + Number(t.montant || 0), 0);
+    const recharged = filteredTransactions
+      .filter((t: any) => t.type === 'Recharge')
+      .reduce((sum: number, t: any) => sum + Number(t.montant || 0), 0);
+
+    return {
+      success,
+      pending,
+      spent,
+      recharged,
+      total: filteredTransactions.length,
+    };
+  }, [filteredTransactions]);
+
+  const evolutionData = React.useMemo(() => {
+    const bucketCount = period === 7 ? 7 : 10;
+    const now = dayjs();
+    const buckets = Array(bucketCount).fill(0);
+    const rangeDays = period;
+    const bucketSize = rangeDays / bucketCount;
+
+    filteredTransactions.forEach((trans: any) => {
+      const tDate = dayjs(trans.date);
+      if (!tDate.isValid()) return;
+
+      const age = now.diff(tDate, 'day', true);
+      if (age < 0 || age > rangeDays) return;
+
+      const index = Math.min(bucketCount - 1, Math.max(0, Math.floor((rangeDays - age) / bucketSize)));
+      const amount = Number(trans.montant || 0);
+      const type = String(trans.type || '').toLowerCase();
+      const signed = type === 'recharge' ? amount : -amount;
+      buckets[index] += signed;
+    });
+
+    let cumulative = 0;
+    return buckets.map((value) => {
+      cumulative += value;
+      return cumulative;
+    });
+  }, [filteredTransactions, period]);
+
+  const WalletSparkline = ({ data }: { data: number[] }) => {
+    const width = 210;
+    const height = 56;
+    const min = Math.min(...data, 0);
+    const max = Math.max(...data, 1);
+    const range = max - min || 1;
+    const stepX = width / Math.max(data.length - 1, 1);
+
+    const points = data
+      .map((value, index) => {
+        const x = index * stepX;
+        const y = height - ((value - min) / range) * (height - 8) - 4;
+        return `${x},${y}`;
+      })
+      .join(' ');
+
+    return (
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden='true'>
+        <polyline fill='none' stroke='#0ea5e9' strokeWidth='2.6' points={points} strokeLinecap='round' strokeLinejoin='round' />
+      </svg>
+    );
+  };
+
+  const formatMoney = (value: number) => {
+    return new Intl.NumberFormat('fr-FR').format(value);
+  };
+
   return (
     <div className="min-h-screen p-5 flex flex-col gap-4 overflow-y-auto scroll-smooth">
       <Menu />
 
       <div className='md:pl-30 mt-28'>
-        <h1 className='text-3xl font-bold mb-7'>Portefeuille</h1>
+        <div className='wallet-hero rounded-3xl p-5 md:p-7 mb-5'>
+          <div className='flex items-center gap-2 text-xs md:text-sm uppercase tracking-wide opacity-90'>
+            <WalletCards className='size-4' />
+            Portefeuille Yennenga
+          </div>
+          <h1 className='text-3xl md:text-5xl font-extrabold mt-2'>Mon Portefeuille</h1>
+          <p className='mt-2 text-sm md:text-base opacity-95'>Consultez votre solde, vos mouvements recents et gerez la securite de votre compte.</p>
+        </div>
 
         {errorMessageGetSolde && (
           <div className='rounded-field bg-error/40 p-3 mb-3 text-sm font-semibold text-error'>
@@ -72,7 +165,7 @@ const PagePortefeuille = () => {
           </div>
         )}
 
-        <div className='space-y-7 py-7 px-5 bg-base-100 rounded-2xl shadow-xl h-2/3'>
+        <div className='space-y-7 py-7 px-5 bg-base-100 rounded-2xl shadow-xl h-2/3 wallet-card'>
           <div className='md:flex md:justify-between md:px-5 text-sm md:text-base'>
             <div>
               <span>Identifiant de compte : </span>
@@ -85,13 +178,34 @@ const PagePortefeuille = () => {
           </div>
 
           <div className='space-y-5 md:space-y-9 md:px-5 flex flex-col'>
-            <h2 className='text-2xl md:text-4xl font-mono'>Solde</h2>
+            <h2 className='text-2xl md:text-4xl font-mono'>Solde disponible</h2>
             <div>
-              <span className='text-7xl md:text-9xl font-bold'>
-                {isPasswordVerified && solde !== null ? solde : "****"}
-              </span>
-              <span className='text-3xl md:text-5xl'> Yennenga</span>
+              {isPasswordVerified && solde !== null ? (
+                showBalance ? (
+                  <>
+                    <span className='text-7xl md:text-9xl font-bold'>
+                      {formatMoney(Number(solde))}
+                    </span>
+                    <span className='text-3xl md:text-5xl'> Yennenga</span>
+                  </>
+                ) : (
+                  <span className='text-3xl md:text-5xl font-bold text-slate-400'>Solde masqué</span>
+                )
+              ) : (
+                <span className='text-3xl md:text-5xl font-bold text-slate-400'>Solde verrouillé</span>
+              )}
             </div>
+
+            {isPasswordVerified && solde !== null && (
+              <div className='flex items-center gap-3'>
+                <button className='btn btn-sm btn-ghost' onClick={() => setShowBalance((prev) => !prev)}>
+                  {showBalance ? <EyeOff className='size-4' /> : <Eye className='size-4' />} {showBalance ? 'Masquer' : 'Afficher'}
+                </button>
+                <span className='text-sm text-slate-600'>
+                  ( <EqualApproximately className='inline size-4' /> {formatMoney(Number(solde || 0) * Number(valeurYennenga || 0))} FCFA )
+                </span>
+              </div>
+            )}
 
             {!isPasswordVerified && (
               <button
@@ -103,6 +217,10 @@ const PagePortefeuille = () => {
               </button>
             )}
 
+            {loadingGetSolde && (
+              <div className='text-sm text-secondary'>Verification en cours...</div>
+            )}
+
             <div className='w-full flex flex-col md:flex-row justify-between md:items-center gap-2'>
               <Link to="/recharge-yennenga" className='btn btn-sm md:btn-md btn-secondary'>
                 Recharger mon compte
@@ -111,6 +229,83 @@ const PagePortefeuille = () => {
                 Modifier mot de passe
               </Link>
             </div>
+          </div>
+        </div>
+
+        <div className='grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5'>
+          <div className='transactions-kpi'>
+            <p>Total operations ({period}j)</p>
+            <h3>{stats.total}</h3>
+          </div>
+          <div className='transactions-kpi'>
+            <p>Total recharge ({period}j)</p>
+            <h3>{formatMoney(stats.recharged)}</h3>
+          </div>
+          <div className='transactions-kpi'>
+            <p>Total depense ({period}j)</p>
+            <h3>{formatMoney(stats.spent)}</h3>
+          </div>
+          <div className='transactions-kpi'>
+            <p>En attente ({period}j)</p>
+            <h3>{stats.pending}</h3>
+          </div>
+        </div>
+
+        <div className='mt-5 wallet-card bg-base-100 rounded-2xl p-4 shadow-xl'>
+          <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-3'>
+            <h3 className='text-lg md:text-2xl font-bold'>Activites recentes</h3>
+            <div className='rounded-xl border border-secondary/25 bg-base-100 p-1 flex gap-1 w-fit'>
+              <button type='button' className={`btn btn-xs ${period === 7 ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setPeriod(7)}>7j</button>
+              <button type='button' className={`btn btn-xs ${period === 30 ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setPeriod(30)}>30j</button>
+            </div>
+          </div>
+
+          <div className='mt-3 rounded-xl border border-sky-200 bg-sky-50/60 px-3 py-2 flex items-center justify-between gap-3'>
+            <div>
+              <p className='text-sm font-semibold text-slate-700'>Evolution recente du portefeuille</p>
+              <p className='text-xs text-slate-500'>Tendance cumulative des credits/debits sur {period} jours</p>
+            </div>
+            <WalletSparkline data={evolutionData} />
+          </div>
+
+          <div className='mt-4 flex flex-col gap-2'>
+            {filteredTransactions.length === 0 ? (
+              <div className='text-sm text-slate-600'>Aucune operation recente.</div>
+            ) : (
+              filteredTransactions.slice(0, 6).map((trans: any) => (
+                <div key={trans.id} className='transactions-card'>
+                  <div className='flex justify-between items-start'>
+                    <div>
+                      <p className='font-semibold'>{trans.type}</p>
+                      <p className='text-xs text-slate-500'>{formatDate(trans.date)}</p>
+                    </div>
+                    <span className='font-bold'>{trans.montant} Yennenga</span>
+                  </div>
+                  <p className='text-xs mt-1'>Statut: <span className='font-semibold'>{trans.statut}</span></p>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className='mt-4 flex justify-end'>
+            <Link to={`/transactions?period=${period === 7 ? 'semaine' : 'mois'}`} className='btn btn-sm btn-outline'>
+              Voir tout l'historique
+            </Link>
+          </div>
+        </div>
+
+        <div className='mt-5 wallet-card bg-base-100 rounded-2xl p-4 shadow-xl'>
+          <div className='flex items-center gap-2 text-secondary font-semibold mb-2'>
+            <ShieldCheck className='size-5' />
+            Securite du portefeuille
+          </div>
+          <p className='text-sm text-slate-600'>
+            Pensez a changer regulierement le mot de passe de votre compte Yennenga et ne le partagez jamais.
+          </p>
+          <div className='mt-3'>
+            <Link to="/modifier-mot-de-passe-compte-yennenga" className='btn btn-sm btn-outline'>
+              <KeyRound className='size-4' /> Modifier mon mot de passe portefeuille
+            </Link>
           </div>
         </div>
 

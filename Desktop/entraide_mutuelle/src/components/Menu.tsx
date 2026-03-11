@@ -9,6 +9,11 @@ const Menu = () => {
   const username = sessionStorage.getItem("username");
 
   const solde = sessionStorage.getItem("soldeYennenga");
+  const isWalletUnlocked = sessionStorage.getItem("passwordVerifiedYennenga") === "true";
+
+  const displayedBalance = isWalletUnlocked
+    ? (solde ? `${new Intl.NumberFormat('fr-FR').format(Number(solde))} Yennenga` : "Solde indisponible")
+    : "Solde verrouillé";
 
   //context permettant de déconnecter l'utilisateur en supprimant le token
   const { logout } = useAuthContext();
@@ -98,8 +103,7 @@ const Menu = () => {
           <div className='flex flex-col gap-2 pb-5 border-b-2 border-secondary pl-4'>
             <h3 className='font-bold text-secondary'>{username}</h3>
             <div className='flex items-center gap-2'>
-              <h2 className='text-lg md:text-3xl font-bold'>{solde ? solde : "****"}</h2>
-              <h2 className='text-sm md:text-base font-semibold'>Yennenga</h2>
+              <h2 className='text-sm md:text-lg font-bold text-slate-700'>{displayedBalance}</h2>
             </div>
           </div>
           <Link to="/profil" className='flex items-center gap-2 md:text-xl font-semibold border-b-2 border-secondary py-5'>

@@ -1,5 +1,5 @@
-import { useMemo, useRef } from 'react'
-import { ArrowBigDown, ArrowBigRight, ArrowBigUp, BriefcaseBusiness, Car, ChevronLeft, ChevronRight, GraduationCap, HandHeart, Laptop2, Sparkles, UtensilsCrossed, Wrench } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { BadgeCheck, BriefcaseBusiness, Car, ChevronLeft, ChevronRight, GraduationCap, HandHeart, Laptop2, ListTodo, Megaphone, Sparkles, UtensilsCrossed, Wrench } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useListCategorieRandom } from '../hooks/useCategories'
 import { useListServDemande, useListServPropose, useListServRendu } from '../hooks/useServices'
@@ -16,11 +16,196 @@ const PageAccueil = () => {
 
   const navigate = useNavigate();
   const spotlightRef = useRef<HTMLDivElement>(null);
+  const [periodDays, setPeriodDays] = useState<7 | 30>(7);
 
   const featuredCategories = useMemo(
     () => randomCateg.filter((categorie) => categorie.active),
     [randomCateg]
   );
+
+  const dateKeys = ['date', 'dateCreation', 'dateUpdate', 'createdAt', 'updatedAt', 'created_at', 'updated_at', 'requestDate', 'demandeDate'];
+
+  const extractDate = (item: any): Date | null => {
+    if (!item || typeof item !== 'object') return null;
+
+    for (const key of dateKeys) {
+      const raw = item[key];
+      if (!raw) continue;
+      const dateValue = new Date(raw);
+      if (!Number.isNaN(dateValue.getTime())) return dateValue;
+    }
+
+    return null;
+  };
+
+  const filterByPeriod = (items: any[], days: number) => {
+    const now = new Date();
+    const periodMs = days * 24 * 60 * 60 * 1000;
+    return items.filter((item) => {
+      const date = extractDate(item);
+      if (!date) return true;
+      const diff = now.getTime() - date.getTime();
+      return diff >= 0 && diff <= periodMs;
+    });
+  };
+
+  const computeTrend = (items: any[], days: number) => {
+    const now = new Date();
+    const periodMs = days * 24 * 60 * 60 * 1000;
+    const currentStart = now.getTime() - periodMs;
+    const previousStart = now.getTime() - periodMs * 2;
+
+    const dated = items
+      .map((item) => extractDate(item))
+      .filter((date): date is Date => Boolean(date));
+
+    if (dated.length === 0) {
+      return {
+        delta: 0,
+        message: 'Historique indisponible',
+      };
+    }
+
+    const currentCount = dated.filter((date) => {
+      const ts = date.getTime();
+      return ts >= currentStart && ts <= now.getTime();
+    }).length;
+
+    const previousCount = dated.filter((date) => {
+      const ts = date.getTime();
+      return ts >= previousStart && ts < currentStart;
+    }).length;
+
+    const delta = currentCount - previousCount;
+
+    return {
+      delta,
+      message:
+        delta === 0
+          ? 'Stable sur la periode'
+          : `${delta > 0 ? '+' : ''}${delta} vs periode precedente`,
+    };
+  };
+
+  const buildSparklineData = (items: any[], days: 7 | 30) => {
+    const bucketCount = days === 7 ? 7 : 10;
+    const now = new Date();
+    const periodMs = days * 24 * 60 * 60 * 1000;
+    const start = now.getTime() - periodMs;
+    const bucketMs = periodMs / bucketCount;
+    const buckets = Array(bucketCount).fill(0);
+
+    let withoutDate = 0;
+
+    items.forEach((item) => {
+      const date = extractDate(item);
+      if (!date) {
+        withoutDate += 1;
+        return;
+      }
+
+      const ts = date.getTime();
+      if (ts < start || ts > now.getTime()) return;
+
+      const index = Math.min(
+        bucketCount - 1,
+        Math.max(0, Math.floor((ts - start) / bucketMs))
+      );
+      buckets[index] += 1;
+    });
+
+    if (withoutDate > 0) {
+      buckets[bucketCount - 1] += withoutDate;
+    }
+
+    return buckets;
+  };
+
+  const Sparkline = ({ data, tone }: { data: number[]; tone: string }) => {
+    const width = 120;
+    const height = 34;
+    const max = Math.max(...data, 1);
+    const stepX = width / Math.max(data.length - 1, 1);
+    const points = data
+      .map((value, index) => {
+        const x = index * stepX;
+        const y = height - (value / max) * (height - 6) - 3;
+        return `${x},${y}`;
+      })
+      .join(' ');
+
+    const stroke = tone === 'kpi-offered' ? '#16a34a' : tone === 'kpi-requested' ? '#2563eb' : '#d97706';
+
+    return (
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden='true'>
+        <polyline fill='none' stroke={stroke} strokeWidth='2.5' points={points} strokeLinecap='round' strokeLinejoin='round' />
+      </svg>
+    );
+  };
+
+  const periodData = useMemo(() => {
+    const offered = filterByPeriod(servRendus as any[], periodDays);
+    const requested = filterByPeriod(servDemandes as any[], periodDays);
+    const proposed = filterByPeriod(servProposes as any[], periodDays);
+
+    return {
+      offered,
+      requested,
+      proposed,
+      trends: {
+        offered: computeTrend(servRendus as any[], periodDays),
+        requested: computeTrend(servDemandes as any[], periodDays),
+        proposed: computeTrend(servProposes as any[], periodDays),
+      },
+      lines: {
+        offered: buildSparklineData(servRendus as any[], periodDays),
+        requested: buildSparklineData(servDemandes as any[], periodDays),
+        proposed: buildSparklineData(servProposes as any[], periodDays),
+      },
+    };
+  }, [periodDays, servRendus, servDemandes, servProposes]);
+
+  const kpiCards = [
+    {
+      key: 'offerts',
+      title: 'Services offerts',
+      value: periodData.offered.length,
+      subtitle: `Prestations finalisees (${periodDays} derniers jours)`,
+      badge: 'Rendus',
+      cta: 'Gerer mes services offerts',
+      to: '/services-rendus',
+      icon: BadgeCheck,
+      tone: 'kpi-offered',
+      trend: periodData.trends.offered,
+      line: periodData.lines.offered,
+    },
+    {
+      key: 'demandes',
+      title: 'Services demandes',
+      value: periodData.requested.length,
+      subtitle: `Demandes en cours (${periodDays} derniers jours)`,
+      badge: 'En cours',
+      cta: 'Suivre mes demandes',
+      to: '/services-demandes',
+      icon: ListTodo,
+      tone: 'kpi-requested',
+      trend: periodData.trends.requested,
+      line: periodData.lines.requested,
+    },
+    {
+      key: 'proposes',
+      title: 'Services proposes',
+      value: periodData.proposed.length,
+      subtitle: `Publications soumises (${periodDays} derniers jours)`,
+      badge: 'Publies',
+      cta: 'Modifier mes propositions',
+      to: '/services-proposes',
+      icon: Megaphone,
+      tone: 'kpi-proposed',
+      trend: periodData.trends.proposed,
+      line: periodData.lines.proposed,
+    },
+  ];
 
 
   const getServiceIcon = (label: string) => {
@@ -117,30 +302,69 @@ const PageAccueil = () => {
             </div>
           </div>
 
-          <div className='my-4 flex flex-wrap gap-5 items-center justify-center md:justify-start md:py-4'>
-            <Link to="/services-rendus" className='border-b-6 border-secondary rounded-2xl shadow-lg min-w-56 h-fit p-4 bg-base-100 btn btn-ghost flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl'>
-              <h3 className='text-lg text-secondary font-semibold'>Services offerts</h3>
-              <div className='flex items-center justify-around gap-3'>
-                <span className='text-4xl md:text-5xl font-bold'>{servRendus.length}</span>
-                <ArrowBigDown className='size-12 md:size-16' />
+          <div className='my-4 md:py-4'>
+            <div className='mb-2 flex items-center justify-between'>
+              <h3 className='text-lg md:text-2xl font-bold'>Mon activite service</h3>
+              <div className='flex items-center gap-2'>
+                <span className='text-xs md:text-sm text-secondary'>Vue rapide et actions directes</span>
+                <div className='rounded-xl border border-secondary/25 bg-base-100 p-1 flex gap-1'>
+                  <button
+                    type='button'
+                    className={`btn btn-xs ${periodDays === 7 ? 'btn-secondary' : 'btn-ghost'}`}
+                    onClick={() => setPeriodDays(7)}
+                  >
+                    7j
+                  </button>
+                  <button
+                    type='button'
+                    className={`btn btn-xs ${periodDays === 30 ? 'btn-secondary' : 'btn-ghost'}`}
+                    onClick={() => setPeriodDays(30)}
+                  >
+                    30j
+                  </button>
+                </div>
               </div>
-            </Link>
+            </div>
 
-            <Link to="/services-demandes" className='border-b-6 border-secondary rounded-2xl shadow-lg min-w-56 h-fit p-4 bg-base-100 btn btn-ghost flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl'>
-              <h3 className='text-lg text-secondary font-semibold'>Services demandés</h3>
-              <div className='flex items-center justify-around gap-3'>
-                <span className='text-4xl md:text-5xl font-bold'>{servDemandes.length}</span>
-                <ArrowBigUp className='size-12 md:size-16' />
-              </div>
-            </Link>
+            <div className='grid grid-cols-1 lg:grid-cols-3 gap-4'>
+              {kpiCards.map((card, index) => {
+                const Icon = card.icon;
+                return (
+                  <Link
+                    key={card.key}
+                    to={card.to}
+                    className={`user-kpi-card ${card.tone}`}
+                    style={{ animationDelay: `${index * 90}ms` }}
+                  >
+                    <div className='flex items-start justify-between'>
+                      <div>
+                        <p className='text-sm uppercase tracking-wide opacity-80'>{card.title}</p>
+                        <h4 className='text-4xl md:text-5xl font-extrabold leading-none mt-2'>{card.value}</h4>
+                      </div>
+                      <div className='rounded-xl p-2 bg-base-100/75 border border-secondary/20'>
+                        <Icon className='size-6 text-secondary' />
+                      </div>
+                    </div>
 
-            <Link to="/services-proposes" className='border-b-6 border-secondary rounded-2xl shadow-lg min-w-56 h-fit p-4 bg-base-100 btn btn-ghost flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl'>
-              <h3 className='text-lg text-secondary font-semibold '>Services proposés</h3>
-              <div className='flex items-center justify-around gap-3'>
-                <span className='text-4xl md:text-5xl font-bold'>{servProposes.length}</span>
-                <ArrowBigRight className='size-12 md:size-16' />
-              </div>
-            </Link>
+                    <p className='mt-3 text-sm text-slate-600'>{card.subtitle}</p>
+
+                    <div className='mt-3 rounded-lg bg-base-100/70 border border-secondary/10 p-2'>
+                      <div className='flex items-center justify-between'>
+                        <span className={`text-xs font-semibold ${card.trend.delta > 0 ? 'text-green-600' : card.trend.delta < 0 ? 'text-red-600' : 'text-slate-600'}`}>
+                          {card.trend.message}
+                        </span>
+                        <Sparkline data={card.line} tone={card.tone} />
+                      </div>
+                    </div>
+
+                    <div className='mt-4 flex items-center justify-between'>
+                      <span className='badge badge-outline border-secondary text-secondary'>{card.badge}</span>
+                      <span className='text-sm font-semibold text-secondary'>{card.cta}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
         </div>
