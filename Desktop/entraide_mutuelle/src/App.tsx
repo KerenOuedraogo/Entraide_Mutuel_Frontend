@@ -2,6 +2,7 @@
 
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuthContext } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
 import AppRoutes from './routes/AppRoutes';
 import { Toaster } from 'react-hot-toast';
 
@@ -21,10 +22,12 @@ function App() {
     <>
     
     <BrowserRouter>
-      <AuthProvider>
-        <Toaster position="top-right" reverseOrder={false}/>
-        <MainApp/>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <Toaster position="top-right" reverseOrder={false}/>
+          <MainApp/>
+        </AuthProvider>
+      </LanguageProvider>
     </BrowserRouter>
     </>
     

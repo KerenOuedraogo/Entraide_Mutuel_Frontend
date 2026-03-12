@@ -7,8 +7,9 @@ import toast from 'react-hot-toast'
 import MenuAdmin from '../../components/MenuAdmin'
 import { useFindServById, useUpdateService, useDeleteService } from '../../hooks/useServices'
 import { useListCategorie } from '../../hooks/useCategories'
-import { ArrowLeft, Loader } from 'lucide-react'
+import { ImagePlus, Loader, Phone, Shapes, Sparkles } from 'lucide-react'
 import { useGetPhotoServ } from '../../hooks/usePhotos'
+import AdminBackButton from '../../components/AdminBackButton'
 
 interface Service {
   id: number;
@@ -148,101 +149,115 @@ const PageModifierService = () => {
     <div className="min-h-screen p-5 flex flex-col gap-4">
       <MenuAdmin />
 
-      <div className="mt-28 max-w-4xl mx-auto w-full">
+      <div className="mt-28 max-w-5xl mx-auto w-full space-y-5">
         {/* En-tête */}
-        <div className="mb-6">
-          <button 
-            onClick={() => navigate('/gestion-des-services-liste')}
-            className="btn btn-sm gap-2 mb-4"
-          >
-            <ArrowLeft size={16} /> Retour
-          </button>
-          <h1 className="text-3xl font-bold">Modifier le service</h1>
-          <p className="text-gray-600 mt-2">{serviceData?.libelle}</p>
+        <div>
+          <AdminBackButton to='/gestion-des-services-liste' />
+
+          <div className='rounded-3xl p-5 md:p-7 bg-linear-to-r from-slate-900 via-blue-800 to-cyan-700 text-base-100'>
+            <div className='flex items-center gap-2 text-xs md:text-sm uppercase tracking-wide opacity-90'>
+              <Sparkles className='size-4' />
+              Edition service
+            </div>
+            <h1 className="text-2xl md:text-4xl font-extrabold mt-2">Modifier le service</h1>
+            <p className="mt-2 text-sm md:text-base opacity-95">{serviceData?.libelle || 'Service'}</p>
+            <div className='mt-3 inline-flex items-center gap-2 rounded-full bg-base-100/15 px-3 py-1 text-xs md:text-sm'>
+              Statut actuel: <span className='font-semibold'>{serviceData?.status || '-'}</span>
+            </div>
+          </div>
         </div>
 
         {/* Formulaire */}
-        <div className="card bg-base-100 shadow-lg">
+        <div className="card bg-base-100 shadow-lg border border-slate-200/70 admin-card rounded-3xl">
           <div className="card-body">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              
-              {/* Libellé */}
-              <div>
-                <label className="label">
-                  <span className="label-text font-semibold">
-                    Libellé <span className="text-error">*</span>
-                  </span>
-                </label>
-                <input
-                  type="text"
-                  {...register('libelle')}
-                  className="input input-bordered w-full"
-                  placeholder="Nom du service"
-                />
-                {errors.libelle && (
-                  <p className="text-error text-sm mt-1">{errors.libelle.message}</p>
-                )}
-              </div>
 
-              {/* Description */}
-              <div>
-                <label className="label">
-                  <span className="label-text font-semibold">
-                    Description <span className="text-error">*</span>
-                  </span>
-                </label>
-                <textarea
-                  {...register('description')}
-                  className="textarea textarea-bordered w-full"
-                  rows={4}
-                  placeholder="Description détaillée du service"
-                />
-                {errors.description && (
-                  <p className="text-error text-sm mt-1">{errors.description.message}</p>
-                )}
-              </div>
+              <div className='rounded-2xl border border-slate-200 p-4 md:p-5'>
+                <h2 className='text-lg md:text-xl font-bold mb-3'>Informations principales</h2>
+                <div className='space-y-4'>
+                  {/* Libellé */}
+                  <div>
+                    <label className="label">
+                      <span className="label-text font-semibold">
+                        Libellé <span className="text-error">*</span>
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      {...register('libelle')}
+                      className="input input-bordered w-full"
+                      placeholder="Nom du service"
+                    />
+                    {errors.libelle && (
+                      <p className="text-error text-sm mt-1">{errors.libelle.message}</p>
+                    )}
+                  </div>
 
-              {/* Montant */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="label">
-                    <span className="label-text font-semibold">
-                      Montant (F.CFA) <span className="text-error">*</span>
-                    </span>
-                  </label>
-                  <input
-                    type="number"
-                    {...register('montant', { valueAsNumber: true })}
-                    className="input input-bordered w-full"
-                    placeholder="Ex: 5000"
-                  />
-                  {errors.montant && (
-                    <p className="text-error text-sm mt-1">{errors.montant.message}</p>
-                  )}
+                  {/* Description */}
+                  <div>
+                    <label className="label">
+                      <span className="label-text font-semibold">
+                        Description <span className="text-error">*</span>
+                      </span>
+                    </label>
+                    <textarea
+                      {...register('description')}
+                      className="textarea textarea-bordered w-full"
+                      rows={4}
+                      placeholder="Description détaillée du service"
+                    />
+                    {errors.description && (
+                      <p className="text-error text-sm mt-1">{errors.description.message}</p>
+                    )}
+                  </div>
                 </div>
+              </div>
 
-                <div>
-                  <label className="label">
-                    <span className="label-text font-semibold">
-                      Contact <span className="text-error">*</span>
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    {...register('contact')}
-                    className="input input-bordered w-full"
-                    placeholder="+226 XX XX XX XX"
-                  />
-                  {errors.contact && (
-                    <p className="text-error text-sm mt-1">{errors.contact.message}</p>
-                  )}
+              <div className='rounded-2xl border border-slate-200 p-4 md:p-5'>
+                <h2 className='text-lg md:text-xl font-bold mb-3'>Tarification et contact</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="label">
+                      <span className="label-text font-semibold">
+                        Montant (F.CFA) <span className="text-error">*</span>
+                      </span>
+                    </label>
+                    <input
+                      type="number"
+                      {...register('montant', { valueAsNumber: true })}
+                      className="input input-bordered w-full"
+                      placeholder="Ex: 5000"
+                    />
+                    {errors.montant && (
+                      <p className="text-error text-sm mt-1">{errors.montant.message}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="label">
+                      <span className="label-text font-semibold flex items-center gap-2">
+                        <Phone className='size-4 text-secondary' /> Contact <span className="text-error">*</span>
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      {...register('contact')}
+                      className="input input-bordered w-full"
+                      placeholder="+226 XX XX XX XX"
+                    />
+                    {errors.contact && (
+                      <p className="text-error text-sm mt-1">{errors.contact.message}</p>
+                    )}
+                  </div>
                 </div>
               </div>
 
               {/* Catégories */}
-              <div>
+              <div className='rounded-2xl border border-slate-200 p-4 md:p-5'>
                 <label className="label">
-                  <span className="label-text font-semibold">Catégories</span>
+                  <span className="label-text font-semibold flex items-center gap-2">
+                    <Shapes className='size-4 text-secondary' /> Catégories
+                  </span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {listCateg.map((cat: any) => (
@@ -263,18 +278,20 @@ const PageModifierService = () => {
               </div>
 
               {/* Photo */}
-              <div>
+              <div className='rounded-2xl border border-slate-200 p-4 md:p-5'>
                 <label className="label">
-                  <span className="label-text font-semibold">Photo du service</span>
+                  <span className="label-text font-semibold flex items-center gap-2">
+                    <ImagePlus className='size-4 text-secondary' /> Photo du service
+                  </span>
                 </label>
                 
                 {/* Aperçu */}
                 {(photoPreview || photoService) && (
-                  <div className="mb-4">
+                  <div className="mb-4 rounded-xl border border-slate-200 p-2 w-fit bg-slate-50">
                     <img
                       src={photoPreview || photoService || ''}
                       alt="Aperçu"
-                      className="w-full max-w-sm h-40 object-cover rounded"
+                      className="w-full max-w-sm h-40 object-cover rounded-lg"
                     />
                   </div>
                 )}
@@ -291,17 +308,17 @@ const PageModifierService = () => {
               </div>
 
               {/* Boutons */}
-              <div className="flex gap-3 justify-end pt-6 border-t">
+              <div className="flex flex-col-reverse md:flex-row gap-3 md:justify-end pt-6 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(true)}
-                  className="btn btn-error btn-outline"
+                  className="btn btn-error btn-outline md:min-w-52"
                 >
                   Supprimer ce service
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-primary"
+                  className="btn btn-secondary md:min-w-60"
                 >
                   Enregistrer les modifications
                 </button>

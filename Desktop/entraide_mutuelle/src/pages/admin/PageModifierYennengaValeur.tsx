@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import MenuAdmin from "../../components/MenuAdmin"
 import { useGetYennenga, useUpdateYennenga } from "../../hooks/useYennenga"
 import toast from "react-hot-toast";
+import AdminBackButton from "../../components/AdminBackButton";
 
 const PageModifierYennengaValeur = () => {
 
@@ -31,6 +32,8 @@ const PageModifierYennengaValeur = () => {
 
         {/**============================== BODY ============================== */}
         <div className='mt-32 md:pl-46 md:pr-28'>
+          <AdminBackButton to='/gestion-du-yennenga' />
+
           {errorUpdateYennenga&&<div className="text-lg border p-4 mb-3 bg-error/35 text-error font-semibold">Une erreur est survenue, veuillez reéssayer plus tard...</div>}
           <h1 className='text-xl md:text-2xl font-semibold mb-7'>Modifier le coût du Yennenga</h1>
 

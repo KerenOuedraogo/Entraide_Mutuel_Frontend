@@ -1,6 +1,6 @@
 import { CircleCheckBig } from "lucide-react"
-import Menu from "../../components/Menu"
 import MenuAdmin from "../../components/MenuAdmin"
+import AdminBackButton from "../../components/AdminBackButton"
 
 const PageTransactionsDetailsAdmin = () => {
   return (
@@ -13,6 +13,8 @@ const PageTransactionsDetailsAdmin = () => {
 
         {/**================================== BODY ================================= */}
         <div className='mt-32'>
+          <AdminBackButton to='/historique-des-transactions' />
+
           <div className='flex flex-col gap-3 bg-base-100 px-4 py-5 rounded-2xl shadow-lg border border-b-4 border-secondary md:h-96 md:justify-between md:px-10'>
             <h1 className='font-semibold text-center text-2xl md:text-3xl md:mb-4'>Demande</h1>
 

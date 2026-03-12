@@ -3,6 +3,7 @@ import MenuAdmin from "../../components/MenuAdmin"
 import { useGetCommission, useUpdateCommission } from "../../hooks/useCommission"
 import toast from "react-hot-toast";
 import { BadgePercent, Coins, Percent, Sparkles, TrendingUp } from "lucide-react";
+import AdminBackButton from "../../components/AdminBackButton";
 
 const PageGestionCommission = () => {
   const { commissionRate, errorGetCommission } = useGetCommission();
@@ -46,6 +47,8 @@ const PageGestionCommission = () => {
         <MenuAdmin />
 
         <div className='mt-28'>
+          <AdminBackButton to='/tableau-de-bord-admin' />
+
           <div className='admin-hero rounded-3xl p-5 md:p-7 bg-linear-to-r from-slate-900 via-blue-800 to-cyan-700 text-base-100 mb-6'>
             <div className='flex items-center gap-2 text-xs md:text-sm uppercase tracking-wide opacity-90'>
               <BadgePercent className='size-4' />

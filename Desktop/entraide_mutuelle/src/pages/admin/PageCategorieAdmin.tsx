@@ -7,6 +7,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useCreateCategorie, useDeleteCategorie, useListCategorie, useUpdateCategorie } from '../../hooks/useCategories'
 import MenuAdmin from '../../components/MenuAdmin'
 import toast from 'react-hot-toast'
+import AdminBackButton from '../../components/AdminBackButton'
 
 const PageCategorieAdmin = () => {
 
@@ -91,6 +92,8 @@ const PageCategorieAdmin = () => {
 
         {/**============= Formulaire pour enregistrer une nouvelle categorie ================ */}
         <div className='mt-25'>
+          <AdminBackButton to='/gestion-des-services' />
+
           <div className='md:flex md:flex-col md:gap-5 md:justify-center md:space-y-6'>
             {errorCreationCateg && <p className="bg-error border h-15 mb-4 text-sm text-white flex items-center justify-around">{errorCreationCateg}</p>}
             <div className='text-2xl md:text-3xl text-secondary font-bold pt-7 pb-3 md:text-center'>

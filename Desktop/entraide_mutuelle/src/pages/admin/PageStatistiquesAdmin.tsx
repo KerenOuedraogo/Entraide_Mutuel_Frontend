@@ -5,6 +5,7 @@ import { useListUsers } from '../../hooks/useUtilisateurs'
 import { useListTransactionAdmin } from '../../hooks/useTransactions'
 import { useListService } from '../../hooks/useServices'
 import { useGetYennenga } from '../../hooks/useYennenga'
+import AdminBackButton from '../../components/AdminBackButton'
 
 const PageStatistiquesAdmin = () => {
   const { listUsers } = useListUsers();
@@ -25,6 +26,8 @@ const PageStatistiquesAdmin = () => {
     <div className="min-h-screen p-5 flex flex-col gap-4 overflow-y-auto scroll-smooth">
       <MenuAdmin />
       <div className='mt-32'>
+        <AdminBackButton to='/tableau-de-bord-admin' />
+
         <h1 className='text-2xl md:text-3xl font-semibold mb-5'>Statistiques de la plateforme</h1>
         <div className="flex flex-col p-3">
           <h1 className="md:text-2xl text-xl font-semibold mb-3">Utilisateurs</h1>

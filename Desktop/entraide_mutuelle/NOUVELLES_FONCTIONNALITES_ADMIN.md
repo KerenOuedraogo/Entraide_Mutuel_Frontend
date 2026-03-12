@@ -1,4 +1,4 @@
-# 🎉 Nouvelles Fonctionnalités - Gestion des Services par l'Admin
+# 🎉 Nouvelles nn - Gestion des Services par l'Admin
 
 ## Vue d'ensemble
 Trois nouvelles pages ont été ajoutées pour permettre à l'administrateur de **gérer complètement les services** : modifier, supprimer, et visualiser l'ensemble des services.
@@ -156,4 +156,104 @@ Toutes les fonctionnalités sont intégrées et prêtes à être utilisées. L'a
 - ✅ Modifier n'importe quel service
 - ✅ Supprimer les services non appropriés
 - ✅ Gérer les catégories et photos
+
+---
+
+## 🆕 Mise à jour UI/UX (Mars 2026)
+
+Cette section résume les améliorations visuelles et ergonomiques ajoutées après la première livraison.
+
+### ✅ Navigation retour harmonisée
+
+- Ajout d'un composant commun `AdminBackButton` pour un rendu uniforme.
+- Standardisation des boutons **Retour** sur les pages admin et services.
+- Comportement amélioré sur la page services:
+      - retour historique navigateur si disponible,
+      - sinon redirection vers une route de secours adaptée au rôle.
+
+### ✅ Modernisation du module Admin - Utilisateurs
+
+**Page:** `src/pages/admin/PageGestionUsers.tsx`
+
+- Nouveau hero visuel avec indicateurs clés (total, actifs, inactifs).
+- Zone recherche/filtre plus lisible.
+- Cartes utilisateur redesignées:
+      - badges statut et rôle,
+      - meilleure hiérarchie typographique,
+      - blocs d'informations clairs (username, email, date de naissance).
+- Etat vide modernisé si aucun résultat.
+
+### ✅ Modernisation du module Admin - Services
+
+**Pages:**
+- `src/pages/admin/PageGestionServiceAdmin.tsx`
+- `src/pages/admin/PageGestionServicesListe.tsx`
+- `src/pages/admin/PageTopServicesAdmin.tsx`
+
+Améliorations:
+- Hero + KPI (total, validés, en attente, etc.).
+- Filtres et recherche fonctionnels.
+- Tableau desktop amélioré (lisibilité, hover, états vides).
+- Cartes mobile plus nettes et cohérentes.
+- Bloc des services en attente avec recherche locale.
+
+### ✅ Modernisation du module Admin - Transactions
+
+**Pages:**
+- `src/pages/admin/PageTransactionsHistoriqAdmin.tsx`
+- `src/pages/admin/PageTransactionsDetailsAdmin.tsx`
+
+Améliorations:
+- Filtres restructurés en carte dédiée.
+- Tableau desktop modernisé (badges de statut, montants formatés).
+- Cartes mobile plus robustes.
+- Etats vides plus explicites.
+
+### ✅ Modernisation des formulaires d'édition admin
+
+**Pages:**
+- `src/pages/admin/PageModifierService.tsx`
+- `src/pages/admin/PageModifierUtilisateurAdmin.tsx`
+
+Améliorations:
+- Interface découpée en sections fonctionnelles.
+- Hero d'édition modernisé.
+- Actions principales mieux positionnées.
+- Lisibilité et cohérence améliorées sur desktop/mobile.
+
+### ✅ Modernisation du catalogue services (côté utilisateur)
+
+**Pages/composants:**
+- `src/pages/PageService.tsx`
+- `src/components/ServiceCardUser.tsx`
+
+Améliorations:
+- Hero moderne avec KPI.
+- Recherche réellement fonctionnelle.
+- Filtre catégorie amélioré.
+- Cartes service redesignées (typographie, image, CTA).
+- Bloc des services en attente amélioré.
+
+### ✅ Menus modernisés + déconnexion fiable
+
+**Composants:**
+- `src/components/MenuAdmin.tsx`
+- `src/components/Menu.tsx`
+
+Améliorations:
+- Header modernisé (effet verre léger + bordure).
+- Panneaux compte scrollables (meilleure accessibilité sur petits écrans).
+- Bouton **Déconnexion** visible en haut des panneaux.
+- Déconnexion unifiée avec redirection explicite vers `/` (page de bienvenue).
+
+---
+
+## ✅ Résultat global
+
+L'ensemble de l'expérience admin + utilisateur est désormais:
+
+- plus moderne,
+- plus cohérente visuellement,
+- plus claire à l'usage,
+- plus fiable pour la navigation et la déconnexion.
 

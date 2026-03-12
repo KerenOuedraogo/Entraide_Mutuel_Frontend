@@ -3,7 +3,8 @@ import { useListTransactionAdmin } from '../../hooks/useTransactions'
 import { formatDate } from '../../components/fonctionsUtilitaires';
 import { useMemo, useState } from 'react';
 import dayjs from 'dayjs';
-import { CheckCircle2, Clock3, Search, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock3, Filter, Search, XCircle } from 'lucide-react';
+import AdminBackButton from '../../components/AdminBackButton';
 
 const PageTransactionsHistoriqAdmin = () => {
   const { listTransactionAdmin } = useListTransactionAdmin();
@@ -63,6 +64,13 @@ const PageTransactionsHistoriqAdmin = () => {
     return 'text-error';
   };
 
+  const getStatusBadgeClass = (status: string) => {
+    const normalized = String(status || '').toLowerCase();
+    if (normalized.includes('réuss') || normalized.includes('reuss')) return 'badge-success';
+    if (normalized.includes('attente')) return 'badge-warning';
+    return 'badge-error';
+  };
+
 
   return (
     <>
@@ -74,6 +82,8 @@ const PageTransactionsHistoriqAdmin = () => {
         {/**================================== BODY ================================= */}
 
         <div className='mt-32'>
+          <AdminBackButton to='/tableau-de-bord-admin' />
+
           <div className='transactions-hero rounded-3xl p-5 md:p-7 mb-5'>
             <h1 className='text-2xl md:text-5xl font-bold'>Historique des transactions</h1>
             <p className='text-sm md:text-base mt-2 text-slate-600'>Supervision complete des flux transactionnels de la plateforme.</p>
@@ -98,8 +108,8 @@ const PageTransactionsHistoriqAdmin = () => {
             </div>
           </div>
 
-          <div className='mt-3 flex flex-col md:flex-row md:items-center md:justify-end gap-3'>
-            <label className='input input-bordered flex items-center gap-2 w-full md:w-80'>
+          <div className='mt-3 grid grid-cols-1 lg:grid-cols-3 gap-3 bg-base-100 p-4 rounded-2xl shadow border border-slate-200/70'>
+            <label className='input input-bordered flex items-center gap-2 w-full lg:col-span-1'>
               <Search className='size-4 opacity-70' />
               <input
                 type='text'
@@ -110,87 +120,68 @@ const PageTransactionsHistoriqAdmin = () => {
               />
             </label>
 
-            <select title='Filtrer les transactions admin par type' className='text-sm md:text-base font-semibold bg-base-100 py-2 px-4 rounded-xl shadow-lg' value={filtreType} onChange={(e) => { setFiltreType(e.target.value) }}>
-              <option value="Tous">Tous</option>
+            <select title='Filtrer les transactions admin par type' className='select select-bordered w-full' value={filtreType} onChange={(e) => { setFiltreType(e.target.value) }}>
+              <option value="Tous">Tous les types</option>
               <option value="Abonnement">Abonnement</option>
               <option value="Demande">Demande</option>
               <option value="Offre">Offre</option>
               <option value="Recharge">Recharge</option>
             </select>
 
-            <select title='Filtrer les transactions admin par periode' className='text-sm md:text-base font-semibold bg-base-100 py-2 px-4 rounded-xl shadow-lg' value={filtrePeriode} onChange={(e) => { setFiltrePeriode(e.target.value) }}>
-              <option value="Tous">Toutes</option>
+            <select title='Filtrer les transactions admin par periode' className='select select-bordered w-full' value={filtrePeriode} onChange={(e) => { setFiltrePeriode(e.target.value) }}>
+              <option value="Tous">Toutes les periodes</option>
               <option value="jour">Aujourd'hui</option>
               <option value="semaine">Cette semaine</option>
               <option value="mois">Ce mois</option>
             </select>
+
+            <div className='lg:col-span-3 text-xs md:text-sm text-secondary flex items-center gap-2'>
+              <Filter className='size-4' />
+              {sortedTransaction.length} transaction(s) affichee(s)
+            </div>
           </div>
 
-          <div className='hidden md:block'>
-            {
-              sortedTransaction.length === 0 ? null
-              : <div className='mt-9 text-xs'>
-                <div className='bg-secondary grid grid-cols-6 items-center text-base-100 font-semibold rounded-t-2xl -mx-3 md:mx-0 md:text-sm text-xs'>
-                  <span className='text-center pl-3 md:pl-0 h-12 content-center-safe'>Date</span>
-                  <span className='text-center h-12 content-center-safe'>Id</span>
-                  <span className='text-center h-12 content-center-safe'>Type</span>
-                  <span className='text-center h-12 content-center-safe'>Montant</span>
-                  <span className='text-center h-12 content-center-safe'>Par</span>
-                  <span className='text-center h-12 content-center-safe'>Statu</span>
-                </div>
-              </div>
-            }
-
-            {
-            sortedTransaction.map((transac: any, index) => (
-              sortedTransaction.length === 0 ? <div className='text-sm md:text-base'>Aucune transaction disponible</div>
-                : <div className='btn btn-ghost h-14 bg-base-100 grid grid-cols-6 font-semibold -mx-4 md:mx-0 md:text-sm text-xs' key={index}>{/**REVOIR CETTE PARTIE pour permettre d'afficher les détails de la transaction*/}
-
-                  <div className='col-start-1 col-end-2  text-center h-12 content-center-safe '>
-                    <ul>
-                      <li className='md:text-lg'>{formatDate(transac.date)}</li>
-                    </ul>
-                  </div>
-                  <div className='col-start-2 col-end-3  text-center h-12 content-center-safe '>
-                    <ul>
-                      <li className='md:text-lg'>{transac.id}</li>
-                    </ul>
-                  </div>
-                  <div className='col-start-3 col-end-4  text-center h-12 content-center-safe '>
-                    <ul>
-                      <li className='md:text-lg'>{transac.type}</li>
-                    </ul>
-                  </div>
-                  <div className='col-start-4 col-end-5  text-center h-12 content-center-safe '>
-                    <ul>
-                      <li className='md:text-lg'>{transac.montant}</li>
-                    </ul>
-                  </div>
-                  <div className='col-start-5 col-end-6  text-center h-12 content-center-safe '>
-                    <ul>
-                      <li className='md:text-lg'>{transac.compteCrediter.username}</li>
-                    </ul>
-                  </div>
-                  <div className='col-start-6 col-end-7  text-center h-12 content-center-safe'>
-                    <ul>
-                      <li className={`md:text-lg ${getStatusClass(transac.statut)}`}>{transac.statut}</li>
-                    </ul>
-                  </div>
-                </div>
-
-            ))
-            }
+          <div className='hidden md:block mt-5 rounded-2xl border border-slate-200 bg-base-100 overflow-hidden shadow-sm'>
+            <table className='w-full text-sm'>
+              <thead className='bg-slate-100 text-slate-700'>
+                <tr>
+                  <th className='p-3 text-left'>Date</th>
+                  <th className='p-3 text-left'>ID</th>
+                  <th className='p-3 text-left'>Type</th>
+                  <th className='p-3 text-left'>Montant</th>
+                  <th className='p-3 text-left'>Par</th>
+                  <th className='p-3 text-left'>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedTransaction.map((transac: any) => (
+                  <tr key={transac.id} className='border-b border-slate-100 hover:bg-slate-50 transition-colors'>
+                    <td className='p-3 font-medium'>{formatDate(transac.date)}</td>
+                    <td className='p-3'>#{transac.id}</td>
+                    <td className='p-3'>{transac.type}</td>
+                    <td className='p-3 font-semibold'>{Number(transac.montant || 0).toLocaleString()} Yennenga</td>
+                    <td className='p-3'>{transac.compteCrediter?.username || '-'}</td>
+                    <td className='p-3'>
+                      <span className={`badge ${getStatusBadgeClass(transac.statut)}`}>{transac.statut}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {sortedTransaction.length === 0 && (
+              <div className='p-8 text-center text-slate-500'>Aucune transaction disponible pour les filtres actuels.</div>
+            )}
           </div>
 
           <div className='mt-5 md:hidden flex flex-col gap-3'>
-            {sortedTransaction.length === 0 ? <div className='text-sm'>Aucune transaction disponible</div> : sortedTransaction.map((transac: any) => (
-              <div key={transac.id} className='transactions-card'>
+            {sortedTransaction.length === 0 ? <div className='text-sm bg-base-100 rounded-2xl p-5 border border-slate-200 text-center'>Aucune transaction disponible</div> : sortedTransaction.map((transac: any) => (
+              <div key={transac.id} className='transactions-card border border-slate-200 rounded-2xl'>
                 <div className='flex justify-between items-start'>
                   <div>
                     <h3 className='font-bold text-lg'>#{transac.id}</h3>
                     <p className='text-sm text-slate-600'>{formatDate(transac.date)}</p>
                   </div>
-                  <span className={`font-semibold ${getStatusClass(transac.statut)}`}>{transac.statut}</span>
+                  <span className={`badge ${getStatusBadgeClass(transac.statut)}`}>{transac.statut}</span>
                 </div>
                 <div className='mt-2 flex justify-between text-sm'>
                   <span className='text-slate-600'>Type</span>
@@ -198,7 +189,7 @@ const PageTransactionsHistoriqAdmin = () => {
                 </div>
                 <div className='mt-1 flex justify-between text-sm'>
                   <span className='text-slate-600'>Montant</span>
-                  <span className='font-semibold'>{transac.montant}</span>
+                  <span className='font-semibold'>{Number(transac.montant || 0).toLocaleString()} Yennenga</span>
                 </div>
                 <div className='mt-1 flex justify-between text-sm'>
                   <span className='text-slate-600'>Par</span>

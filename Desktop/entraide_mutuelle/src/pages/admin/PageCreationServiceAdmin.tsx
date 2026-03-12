@@ -4,12 +4,13 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import toast from 'react-hot-toast';
-import { ArrowLeft, PlusCircle } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import MenuAdmin from '../../components/MenuAdmin';
 import { useListCategorie } from '../../hooks/useCategories';
 import { useCreateServiceAdmin } from '../../hooks/useServices';
 import { useGetYennenga } from '../../hooks/useYennenga';
 import { useListUsers } from '../../hooks/useUtilisateurs';
+import AdminBackButton from '../../components/AdminBackButton';
 
 const schema = yup
   .object({
@@ -95,9 +96,7 @@ const PageCreationServiceAdmin = () => {
       <MenuAdmin />
 
       <div className="mt-28 max-w-4xl mx-auto w-full">
-        <Link to="/gestion-des-services" className="btn btn-sm gap-2 mb-4">
-          <ArrowLeft size={16} /> Retour
-        </Link>
+        <AdminBackButton to="/gestion-des-services" />
 
         <div className="admin-hero rounded-3xl p-5 md:p-7 bg-linear-to-r from-slate-900 via-blue-800 to-cyan-700 text-base-100 mb-6">
           <div className="flex items-center gap-2 text-xs md:text-sm uppercase tracking-wide opacity-90">

@@ -13,6 +13,7 @@ import { mutate } from 'swr';
 
 dayjs.extend(isToday);
 dayjs.extend(isSameOrAfter);
+import { useLanguage } from '../context/LanguageContext';
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isBetween);
 
@@ -23,6 +24,11 @@ const PageNotifications = () => {
 
   const { notifications, errorListNotifs } = useListNotification();
   const { notificationsNonLu, errorListNotifsNonLu } = useListNotifNonLu();
+  const { t } = useLanguage();
+  const tx = (key: string, fallback: string) => {
+    const value = t(key);
+    return value === key ? fallback : value;
+  };
 
   const [nonLu, setNonLu] = useState(false)
 
@@ -80,11 +86,20 @@ const PageNotifications = () => {
           <div className='flex flex-col-reverse gap-2 md:flex-row md:items-center justify-between md:w-xs'>
             <span className='flex items-center justify-between gap-2 text-sm font-semibold py-2 px-4 rounded-2xl shadow-lg bg-base-100'>
               Non lue
-              <input type="checkbox" className='toggle' checked={nonLu} onChange={() => setNonLu(prev => !prev)} />
+              <input
+                type="checkbox"
+                className='toggle'
+                checked={nonLu}
+                onChange={() => setNonLu(prev => !prev)}
+                title={tx('notifications.unread', 'Non lues')}
+                aria-label={tx('notifications.unread', 'Non lues')}
+              />
             </span>
             <select
               className="text-sm font-semibold bg-base-100 py-3 px-4 rounded-2xl shadow-lg"
               onChange={(e) => setPeriod(e.target.value as Period)}
+              title={tx('notifications.periodFilter', 'Filtrer par periode')}
+              aria-label={tx('notifications.periodFilter', 'Filtrer par periode')}
             >
               <option value="all">Toutes</option>
               <option value="today">Aujourd'hui</option>

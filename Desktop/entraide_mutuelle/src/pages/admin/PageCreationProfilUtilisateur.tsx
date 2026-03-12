@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import MenuAdmin from "../../components/MenuAdmin";
 import { useCreateUserByAdmin } from "../../hooks/useUtilisateurs";
 import { useListCategorie } from "../../hooks/useCategories";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import toast from "react-hot-toast";
 import { ShieldUser, UserPlus2 } from "lucide-react";
+import AdminBackButton from "../../components/AdminBackButton";
 
 const schema = yup
   .object({
@@ -131,9 +132,7 @@ const PageCreationProfilUtilisateur = () => {
 
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-xl md:text-2xl font-semibold">Nouveau compte</h1>
-          <Link to="/gestion-des-utilisateurs" className="btn btn-sm md:btn-md btn-outline">
-            Retour
-          </Link>
+          <AdminBackButton to="/gestion-des-utilisateurs" className="mb-0" />
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="grid md:grid-cols-2 gap-4 bg-base-100 shadow-lg rounded-2xl p-5 md:p-8 admin-card">

@@ -6,8 +6,15 @@ import ChangeAvatar from '../components/ChangeAvatar';
 import { useSetAvatar } from '../hooks/usePhotos';
 import toast from 'react-hot-toast';
 import { useListCategorie } from '../hooks/useCategories';
+import { useLanguage } from '../context/LanguageContext';
 
 const PageProfil = () => {
+
+  const { t } = useLanguage();
+  const tx = (key: string, fallback: string) => {
+    const value = t(key);
+    return value === key ? fallback : value;
+  };
 
   const { user } = useGetInfoUser()
 
@@ -81,13 +88,13 @@ const PageProfil = () => {
 
   useEffect(() => {
     if (successUpdateUser) {
-      toast.success("Vos informations ont été mises à jour avec succès!")
+      toast.success(tx('profile.updatedSuccess', 'Vos informations ont ete mises a jour avec succes!'))
       setTimeout(() => {
         window.location.reload();
       }, 3000);
     }
     if (errorUpdateUser) {
-      toast.error("Nous n'avons pas pu mettre à jour les informations de votre profil, veuillez réessayer plus tard...")
+      toast.error(tx('profile.updatedError', "Nous n'avons pas pu mettre a jour les informations de votre profil, veuillez reessayer plus tard..."))
       setTimeout(() => {
         window.location.reload();
       }, 3000);
@@ -105,7 +112,7 @@ const PageProfil = () => {
         {/**================================== BODY ================================= */}
 
         <div className='mt-28 md:pl-25'>
-          <h1 className='text-xl md:text-3xl font-semibold'>Mon Profil</h1>
+          <h1 className='text-xl md:text-3xl font-semibold'>{tx('profile.title', 'Mon Profil')}</h1>
           <div className='flex justify-center'>
             <ChangeAvatar />
           </div>
@@ -113,44 +120,44 @@ const PageProfil = () => {
           <form className='flex flex-col items-center gap-5 mt-4 lg:mt-7 lg:space-y-7' onSubmit={handleSubmit}>
             <div className='flex flex-col gap-5 lg:flex-row md:items-center lg:space-x-28'>
               <div className='flex flex-col gap-1'>
-                <span className='text-sm text-secondary font-semibold'>Nom</span>
-                <input type="text" placeholder='Nom' className='input w-xs h-12 input-secondary shadow-lg md:text-lg font-semibold' defaultValue={user.nom} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, nom: e.target.value }); setButtonActive(false); }} />
+                <span className='text-sm text-secondary font-semibold'>{tx('profile.lastName', 'Nom')}</span>
+                <input type="text" placeholder={tx('profile.lastName', 'Nom')} className='input w-xs h-12 input-secondary shadow-lg md:text-lg font-semibold' defaultValue={user.nom} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, nom: e.target.value }); setButtonActive(false); }} />
               </div>
               <div className='flex flex-col gap-1'>
-                <span className='text-sm text-secondary font-semibold'>Prénom</span>
-                <input type="text" placeholder='Prénom' className='input w-xs h-12 input-secondary md:text-lg font-semibold shadow-lg' defaultValue={user.prenom} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, prenom: e.target.value }); setButtonActive(false); }} />
-              </div>
-            </div>
-
-            <div className='flex flex-col gap-5 lg:flex-row lg:items-center lg:space-x-28'>
-              <div className='flex flex-col gap-1'>
-                <span className='text-sm text-secondary font-semibold'>Email</span>
-                <input type="text" placeholder='Email' className='input w-xs h-12 input-secondary md:text-lg font-semibold shadow-lg' defaultValue={user.email} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, email: e.target.value }); setButtonActive(false); }} />
-              </div>
-              <div className='flex flex-col gap-1'>
-                <span className='text-sm text-secondary font-semibold'>Nom d'utilisateur</span>
-                <input type="text" placeholder="Nom d'utilisateur" className='input w-xs h-12 input-secondary shadow-lg md:text-lg font-semibold' defaultValue={user.username} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, username: e.target.value }); setButtonActive(false) }} />
+                <span className='text-sm text-secondary font-semibold'>{tx('profile.firstName', 'Prenom')}</span>
+                <input type="text" placeholder={tx('profile.firstName', 'Prenom')} className='input w-xs h-12 input-secondary md:text-lg font-semibold shadow-lg' defaultValue={user.prenom} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, prenom: e.target.value }); setButtonActive(false); }} />
               </div>
             </div>
 
             <div className='flex flex-col gap-5 lg:flex-row lg:items-center lg:space-x-28'>
               <div className='flex flex-col gap-1'>
-                <span className='text-sm text-secondary font-semibold'>Téléphone</span>
-                <input type="text" placeholder='Téléphone' className='input w-xs h-12 input-secondary md:text-lg font-semibold shadow-lg' defaultValue={user.telephone} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, telephone: e.target.value }); setButtonActive(false); }} />
+                <span className='text-sm text-secondary font-semibold'>{tx('profile.email', 'Email')}</span>
+                <input type="text" placeholder={tx('profile.email', 'Email')} className='input w-xs h-12 input-secondary md:text-lg font-semibold shadow-lg' defaultValue={user.email} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, email: e.target.value }); setButtonActive(false); }} />
               </div>
               <div className='flex flex-col gap-1'>
-                <span className='text-sm text-secondary font-semibold'>Adresse</span>
-                <input type="text" placeholder="Adresse" className='input w-xs h-12 input-secondary shadow-lg md:text-lg font-semibold' defaultValue={user.adresse} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, adresse: e.target.value }); setButtonActive(false) }} />
+                <span className='text-sm text-secondary font-semibold'>{tx('profile.username', "Nom d'utilisateur")}</span>
+                <input type="text" placeholder={tx('profile.username', "Nom d'utilisateur")} className='input w-xs h-12 input-secondary shadow-lg md:text-lg font-semibold' defaultValue={user.username} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, username: e.target.value }); setButtonActive(false) }} />
               </div>
             </div>
 
             <div className='flex flex-col gap-5 lg:flex-row lg:items-center lg:space-x-28'>
               <div className='flex flex-col gap-1'>
-                <span className='text-sm text-secondary font-semibold'>Date de naissance</span>
-                <input type="date" placeholder='Date de naissance' className='input w-xs h-12 input-secondary shadow-lg md:text-lg font-semibold' defaultValue={user.dateNaissance} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, dateNaissance: e.target.value }); setButtonActive(false) }} />
+                <span className='text-sm text-secondary font-semibold'>{tx('profile.phone', 'Telephone')}</span>
+                <input type="text" placeholder={tx('profile.phone', 'Telephone')} className='input w-xs h-12 input-secondary md:text-lg font-semibold shadow-lg' defaultValue={user.telephone} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, telephone: e.target.value }); setButtonActive(false); }} />
               </div>
               <div className='flex flex-col gap-1'>
-                <span className='text-sm text-secondary font-semibold'>Compétences</span>
+                <span className='text-sm text-secondary font-semibold'>{tx('profile.address', 'Adresse')}</span>
+                <input type="text" placeholder={tx('profile.address', 'Adresse')} className='input w-xs h-12 input-secondary shadow-lg md:text-lg font-semibold' defaultValue={user.adresse} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, adresse: e.target.value }); setButtonActive(false) }} />
+              </div>
+            </div>
+
+            <div className='flex flex-col gap-5 lg:flex-row lg:items-center lg:space-x-28'>
+              <div className='flex flex-col gap-1'>
+                <span className='text-sm text-secondary font-semibold'>{tx('profile.birthDate', 'Date de naissance')}</span>
+                <input type="date" placeholder={tx('profile.birthDate', 'Date de naissance')} className='input w-xs h-12 input-secondary shadow-lg md:text-lg font-semibold' defaultValue={user.dateNaissance} onChange={(e) => { setFormDataUpdate({ ...formDataUpdate, dateNaissance: e.target.value }); setButtonActive(false) }} />
+              </div>
+              <div className='flex flex-col gap-1'>
+                <span className='text-sm text-secondary font-semibold'>{tx('profile.skills', 'Competences')}</span>
                 <div className="flex flex-wrap gap-2 max-w-xs">
                   {selectedCategorie.map((competence) => (
                     <div key={competence} className="badge badge-secondary mb-2">
@@ -165,9 +172,9 @@ const PageProfil = () => {
                     </div>
                   ))}
                 </div>
-                <select onChange={selectHandleChange} className="select select-secondary w-xs">
+                <select title={tx('profile.skills', 'Competences')} onChange={selectHandleChange} className="select select-secondary w-xs">
                   <option value="" disabled selected>
-                    -- Ajouter une compétence --
+                    {tx('profile.addSkill', '-- Ajouter une competence --')}
                   </option>
                   {listCateg
                     .filter((c) => !selectedCategorie.includes(c.libelle))
@@ -180,7 +187,7 @@ const PageProfil = () => {
 
 
 
-            <button disabled={buttonActive} type='submit' className='btn btn-secondary shadow-lg md:mt-2'>Enregistrer les modifications</button>
+            <button disabled={buttonActive} type='submit' className='btn btn-secondary shadow-lg md:mt-2'>{tx('profile.saveChanges', 'Enregistrer les modifications')}</button>
           </form>
 
         </div>

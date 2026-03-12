@@ -4,9 +4,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useListCategorieRandom } from '../hooks/useCategories'
 import { useListServDemande, useListServPropose, useListServRendu } from '../hooks/useServices'
 import Menu from '../components/Menu'
+import { useLanguage } from '../context/LanguageContext'
 
 
 const PageAccueil = () => {
+  const { t } = useLanguage();
+  const tx = (key: string, fallback: string) => {
+    const value = t(key);
+    return value === key ? fallback : value;
+  };
 
   const { randomCateg } = useListCategorieRandom();
 
@@ -62,7 +68,7 @@ const PageAccueil = () => {
     if (dated.length === 0) {
       return {
         delta: 0,
-        message: 'Historique indisponible',
+        message: tx('home.trendUnavailable', 'Historique indisponible'),
       };
     }
 
@@ -82,8 +88,8 @@ const PageAccueil = () => {
       delta,
       message:
         delta === 0
-          ? 'Stable sur la periode'
-          : `${delta > 0 ? '+' : ''}${delta} vs periode precedente`,
+          ? tx('home.trendStable', 'Stable sur la periode')
+          : `${delta > 0 ? '+' : ''}${delta} ${tx('home.trendVsPrev', 'vs periode precedente')}`,
     };
   };
 
@@ -168,11 +174,11 @@ const PageAccueil = () => {
   const kpiCards = [
     {
       key: 'offerts',
-      title: 'Services offerts',
+      title: tx('home.offeredTitle', 'Services offerts'),
       value: periodData.offered.length,
-      subtitle: `Prestations finalisees (${periodDays} derniers jours)`,
+      subtitle: `${tx('home.lastDaysPrefix', 'Prestations finalisees')} (${periodDays} ${tx('home.lastDaysSuffix', 'derniers jours')})`,
       badge: 'Rendus',
-      cta: 'Gerer mes services offerts',
+      cta: tx('home.offeredCta', 'Gerer mes services offerts'),
       to: '/services-rendus',
       icon: BadgeCheck,
       tone: 'kpi-offered',
@@ -181,11 +187,11 @@ const PageAccueil = () => {
     },
     {
       key: 'demandes',
-      title: 'Services demandes',
+      title: tx('home.requestedTitle', 'Services demandes'),
       value: periodData.requested.length,
-      subtitle: `Demandes en cours (${periodDays} derniers jours)`,
+      subtitle: `${tx('home.requestedSubtitle', 'Demandes en cours')} (${periodDays} ${tx('home.lastDaysSuffix', 'derniers jours')})`,
       badge: 'En cours',
-      cta: 'Suivre mes demandes',
+      cta: tx('home.requestedCta', 'Suivre mes demandes'),
       to: '/services-demandes',
       icon: ListTodo,
       tone: 'kpi-requested',
@@ -194,11 +200,11 @@ const PageAccueil = () => {
     },
     {
       key: 'proposes',
-      title: 'Services proposes',
+      title: tx('home.proposedTitle', 'Services proposes'),
       value: periodData.proposed.length,
-      subtitle: `Publications soumises (${periodDays} derniers jours)`,
+      subtitle: `${tx('home.proposedSubtitle', 'Publications soumises')} (${periodDays} ${tx('home.lastDaysSuffix', 'derniers jours')})`,
       badge: 'Publies',
-      cta: 'Modifier mes propositions',
+      cta: tx('home.proposedCta', 'Modifier mes propositions'),
       to: '/services-proposes',
       icon: Megaphone,
       tone: 'kpi-proposed',
@@ -240,21 +246,21 @@ const PageAccueil = () => {
         {/**================================== BODY ================================= */}
         <div className='pt-25 md:pl-25'>
           <div className='mb-5 rounded-3xl p-5 md:p-7 text-base-100 bg-linear-to-r from-blue-700 via-cyan-600 to-teal-500 shadow-xl border border-cyan-300/30'>
-            <p className='uppercase tracking-wide text-xs md:text-sm font-semibold opacity-90'>Bienvenue sur Entraide Mutuelle</p>
-            <h2 className='text-2xl md:text-4xl font-extrabold mt-1'>Partagez vos competences, gagnez du Yennenga, avancez ensemble.</h2>
+            <p className='uppercase tracking-wide text-xs md:text-sm font-semibold opacity-90'>{tx('home.welcomeTag', 'Bienvenue sur Entraide Mutuelle')}</p>
+            <h2 className='text-2xl md:text-4xl font-extrabold mt-1'>{tx('home.title', 'Partagez vos competences, gagnez du Yennenga, avancez ensemble.')}</h2>
             <p className='mt-2 md:mt-3 text-sm md:text-base opacity-95'>
-              Retrouvez rapidement les services proposes par la communaute, suivez vos activites et faites grandir votre reseau d'entraide.
+              {tx('home.subtitle', "Retrouvez rapidement les services proposes par la communaute, suivez vos activites et faites grandir votre reseau d'entraide.")}
             </p>
             <div className='mt-4 flex gap-2'>
-              <span className='badge badge-accent animate-pulse'>Collaboratif</span>
-              <span className='badge badge-secondary'>Fiable</span>
-              <span className='badge badge-success text-base-100'>Actif</span>
+              <span className='badge badge-accent animate-pulse'>{tx('home.badgeCollaborative', 'Collaboratif')}</span>
+              <span className='badge badge-secondary'>{tx('home.badgeReliable', 'Fiable')}</span>
+              <span className='badge badge-success text-base-100'>{tx('home.badgeActive', 'Actif')}</span>
             </div>
           </div>
 
           <div>
             <div className='flex items-center justify-between'>
-              <h1 className='text-xl md:text-3xl font-bold'>A la une</h1>
+              <h1 className='text-xl md:text-3xl font-bold'>{tx('home.featured', 'A la une')}</h1>
               <div className='flex gap-2'>
                 <button
                   type='button'
@@ -290,13 +296,13 @@ const PageAccueil = () => {
                         <Sparkles className='size-4 text-secondary/80' />
                       </div>
                       <h1 className='text-base md:text-xl text-secondary font-semibold mt-4'>{categorie.libelle}</h1>
-                      <p className='text-xs md:text-sm mt-2 text-gray-600'>Decouvrir les services de cette categorie</p>
+                      <p className='text-xs md:text-sm mt-2 text-gray-600'>{tx('home.discoverCategory', 'Decouvrir les services de cette categorie')}</p>
                     </button>
                   );
                 })}
               </div>
               <Link to="/services" className='w-52'>
-                <button className='btn btn-sm md:btn-md btn-secondary rounded-3xl md:w-52'>Tous les services</button>
+                <button className='btn btn-sm md:btn-md btn-secondary rounded-3xl md:w-52'>{tx('home.allServices', 'Tous les services')}</button>
               </Link>
 
             </div>
@@ -304,9 +310,9 @@ const PageAccueil = () => {
 
           <div className='my-4 md:py-4'>
             <div className='mb-2 flex items-center justify-between'>
-              <h3 className='text-lg md:text-2xl font-bold'>Mon activite service</h3>
+              <h3 className='text-lg md:text-2xl font-bold'>{tx('home.activityTitle', 'Mon activite service')}</h3>
               <div className='flex items-center gap-2'>
-                <span className='text-xs md:text-sm text-secondary'>Vue rapide et actions directes</span>
+                <span className='text-xs md:text-sm text-secondary'>{tx('home.activityHint', 'Vue rapide et actions directes')}</span>
                 <div className='rounded-xl border border-secondary/25 bg-base-100 p-1 flex gap-1'>
                   <button
                     type='button'

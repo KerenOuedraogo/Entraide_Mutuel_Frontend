@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import MenuAdmin from '../../components/MenuAdmin'
 import { useActivateUser, useDesactivateUser, useListUsers } from '../../hooks/useUtilisateurs'
-import { Circle, Filter, Search, ShieldUser, UserPlus2, UsersRound } from 'lucide-react';
+import { CalendarDays, Filter, Mail, Search, ShieldUser, UserPlus2, UsersRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 import avatarFemme from "../../assets/avatar-simple-femme.png";
 import avatarHomme from "../../assets/avatar-simple-homme.png"
 import { Link } from 'react-router-dom';
+import AdminBackButton from '../../components/AdminBackButton';
 
 const PageGestionUsers = () => {
 
@@ -27,7 +28,8 @@ const PageGestionUsers = () => {
     const query = search.trim().toLowerCase();
 
     return usersState.filter((utilisateur) => {
-      const roleOk = selectedRole === 'Tous' || (utilisateur.role || 'Utilisateur') === selectedRole;
+      const currentRole = utilisateur.role || utilisateur.roleName || 'Utilisateur';
+      const roleOk = selectedRole === 'Tous' || currentRole === selectedRole;
       const statusOk =
         selectedStatus === 'Tous' ||
         (selectedStatus === 'Actif' && utilisateur.actif) ||
@@ -38,11 +40,16 @@ const PageGestionUsers = () => {
         String(utilisateur.username || '').toLowerCase().includes(query) ||
         String(utilisateur.nom || '').toLowerCase().includes(query) ||
         String(utilisateur.prenom || '').toLowerCase().includes(query) ||
-        String(utilisateur.email || '').toLowerCase().includes(query);
+        String(utilisateur.email || '').toLowerCase().includes(query) ||
+        String(currentRole || '').toLowerCase().includes(query);
 
       return roleOk && statusOk && textOk;
     });
   }, [usersState, selectedRole, selectedStatus, search]);
+
+  const totalUsers = filteredUsers.length;
+  const activeUsers = filteredUsers.filter((u) => u.actif).length;
+  const inactiveUsers = totalUsers - activeUsers;
 
   useEffect(()=>{
     if (errorDesactivate) toast.error("Une erreur est survenue lors de la désactivation du compte")
@@ -69,7 +76,9 @@ const PageGestionUsers = () => {
       <MenuAdmin/>
 
       {/* ======== BODY ======== */}
-      <div className='mt-32'>
+      <div className='mt-32 space-y-5'>
+        <AdminBackButton to='/tableau-de-bord-admin' />
+
         <div className='admin-hero rounded-3xl p-5 md:p-7 bg-linear-to-r from-slate-900 via-blue-800 to-cyan-700 text-base-100 mb-5'>
           <div className='flex items-center gap-2 text-xs md:text-sm uppercase tracking-wide opacity-90'>
             <UsersRound className='size-4' />
@@ -79,18 +88,30 @@ const PageGestionUsers = () => {
           <p className='mt-2 text-sm md:text-base opacity-95'>
             Recherchez, filtrez et pilotez les acces rapidement depuis une seule page.
           </p>
+          <div className='mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2'>
+            <div className='rounded-xl bg-base-100/15 px-3 py-2'>
+              <p className='text-xs uppercase opacity-85'>Total affiché</p>
+              <p className='text-xl font-bold'>{totalUsers}</p>
+            </div>
+            <div className='rounded-xl bg-base-100/15 px-3 py-2'>
+              <p className='text-xs uppercase opacity-85'>Comptes actifs</p>
+              <p className='text-xl font-bold'>{activeUsers}</p>
+            </div>
+            <div className='rounded-xl bg-base-100/15 px-3 py-2'>
+              <p className='text-xs uppercase opacity-85'>Comptes inactifs</p>
+              <p className='text-xl font-bold'>{inactiveUsers}</p>
+            </div>
+          </div>
         </div>
 
-        <div className='flex items-center justify-between mb-5'>
+        <div className='flex items-center justify-end'>
           <Link to='/creation-profil-utilisateur' className='btn btn-sm md:btn-md btn-secondary'>
             <UserPlus2 className='size-4' />
             Nouveau profil
           </Link>
         </div>
-        <p className='text-sm md:text-base text-secondary mb-4 font-medium'>
-          Ajout: bouton "Nouveau profil". Suppression logique: bouton "Désactiver compte".
-        </p>
-        <div className='mb-5 grid grid-cols-1 md:grid-cols-3 gap-3 bg-base-100 p-4 rounded-2xl shadow admin-card'>
+
+        <div className='grid grid-cols-1 md:grid-cols-3 gap-3 bg-base-100 p-4 rounded-2xl shadow admin-card border border-slate-200/70'>
           <label className='input input-bordered flex items-center gap-2 w-full'>
             <Search className='size-4 opacity-70' />
             <input
@@ -117,61 +138,81 @@ const PageGestionUsers = () => {
             {filteredUsers.length} resultat(s) affiche(s)
           </div>
         </div>
-        <div className='flex flex-col md:flex-row flex-wrap gap-6 md:justify-center'>
-          {filteredUsers.map((utilisateur)=>(
-            <div key={utilisateur.id} className='admin-card bg-base-100 flex justify-between items-center gap-5 p-4 rounded-2xl md:w-lg'>
-              <div className='max-w-22 md:max-w-32 rounded-full flex justify-center items-center bg-transparent shadow-lg outline-2 outline-base-200 outline-offset-2'>
-                {utilisateur.sexe === "M"|| utilisateur.sexe === "Masculin" || utilisateur.sexe === "masculin" ? <img src={avatarHomme} alt="profil-homme" className='w-full h-full rounded-full object-cover'/> : null}
-                {utilisateur.sexe === "F"|| utilisateur.sexe === "Feminin" || utilisateur.sexe === "feminin" ? <img src={avatarFemme} alt="profil-femme" className='w-full h-full rounded-full object-cover'/> : null}
-              </div>
 
-              <div className='w-2/3'>
-                <div className='text-sm font-semibold'>
-                  <span>Utilisateur </span> <span>{utilisateur.id}</span>
-                </div>
-                <div className='flex justify-between items-center'>
-                  {utilisateur.actif ? 
-                  <div className='flex justify-between w-full'> 
-                    <span className='font-serif text-sm md:text-lg'>Etat du compte: </span> <span className='font-semibold text-success text-xs md:text-base flex items-center gap-2'>Actif <Circle fill='#26a269' size={12}/></span> 
-                  </div>
-                  :<div className='flex justify-between w-full'>
-                    <span className='font-serif text-sm md:text-lg'>Etat du compte: </span> <span className='font-semibold text-error text-xs md:text-base flex items-center gap-2'>Non Actif<Circle fill='#ed333b' size={12}/></span> 
-                  </div>
-                  }
-                </div>
-                
-                <div className='flex items-center justify-between'>
-                  <span className='font-serif text-sm md:text-lg'>Nom d'utilisateur: </span> <span className='font-semibold text-secondary text-xs md:text-base'>{utilisateur.username}</span>
-                </div>
-                
-                <div className='flex items-center justify-between'>
-                  <span className='font-serif text-sm md:text-lg'>Nom: </span> <span className='font-semibold text-secondary text-xs md:text-base'>{utilisateur.nom}</span>
-                </div>
-                <div className='flex items-center justify-between'>
-                  <span className='font-serif text-sm md:text-lg'>Prénom: </span> <span className='font-semibold text-secondary text-xs md:text-base'>{utilisateur.prenom}</span>
-                </div>
-                <div className='flex items-center justify-between'>
-                  <span className='font-serif text-sm md:text-lg'>Date naissance: </span> <span className='font-semibold text-secondary text-xs md:text-base'>{utilisateur.dateNaissance}</span>
-                </div>
-                <div className='flex items-center justify-between'>
-                  <span className='font-serif text-sm md:text-lg'>Email: </span> <span className='font-semibold text-secondary text-xs md:text-base'>{utilisateur.email}</span>
-                </div>
-                <div className='flex items-center justify-between'>
-                  <span className='font-serif text-sm md:text-lg'>Rôle: </span> <span className='font-semibold text-secondary text-xs md:text-base flex items-center gap-1'><ShieldUser className='size-4' /> {utilisateur.role || 'Utilisateur'}</span>
-                </div>
-                <div className='flex justify-end mt-4'>
-                  <div className='flex flex-wrap justify-end gap-2'>
-                    <Link to={`/admin/modifier-utilisateur/${utilisateur.id}`} className='btn btn-sm md:btn-md btn-secondary h-8'>
-                      Modifier
-                    </Link>
-                    {utilisateur.actif ? <button className='btn btn-sm md:btn-md btn-accent h-8' onClick={()=> { setActionUserId(utilisateur.id); desactivateUser(utilisateur.id)}}>Désactiver compte</button> 
-                    : <button className='btn btn-sm md:btn-md btn-accent h-8' onClick={()=> { setActionUserId(utilisateur.id); activateUser(utilisateur.id)}}>Activer compte</button>}
-                  </div>
-                </div>
-                
-              </div>
+        <div className='grid grid-cols-1 xl:grid-cols-2 gap-5'>
+          {filteredUsers.length === 0 ? (
+            <div className='xl:col-span-2 bg-base-100 rounded-2xl p-8 shadow admin-card border border-slate-200/70 text-center'>
+              <h3 className='text-xl font-bold'>Aucun utilisateur trouvé</h3>
+              <p className='text-slate-500 mt-2'>Modifiez les filtres ou la recherche pour afficher des profils.</p>
             </div>
-          ))}
+          ) : filteredUsers.map((utilisateur) => {
+            const userRole = utilisateur.role || utilisateur.roleName || 'Utilisateur';
+            const isMale = utilisateur.sexe === "M" || utilisateur.sexe === "Masculin" || utilisateur.sexe === "masculin";
+            const avatar = isMale ? avatarHomme : avatarFemme;
+
+            return (
+              <div key={utilisateur.id} className='admin-card bg-base-100 rounded-3xl p-5 border border-slate-200/70 shadow-sm hover:shadow-xl transition-shadow duration-300'>
+                <div className='flex items-start gap-4'>
+                  <div className='size-24 md:size-28 rounded-full overflow-hidden ring-4 ring-slate-100 shrink-0'>
+                    <img src={avatar} alt='avatar utilisateur' className='w-full h-full object-cover' />
+                  </div>
+
+                  <div className='flex-1 min-w-0'>
+                    <div className='flex flex-wrap items-center gap-2'>
+                      <h3 className='text-lg md:text-xl font-bold'>
+                        {utilisateur.prenom || '-'} {utilisateur.nom || ''}
+                      </h3>
+                      <span className='badge badge-outline'>ID {utilisateur.id}</span>
+                    </div>
+
+                    <div className='mt-2 flex flex-wrap items-center gap-2'>
+                      <span className={`badge ${utilisateur.actif ? 'badge-success' : 'badge-error'} gap-1`}>
+                        <span className={`inline-block size-2 rounded-full ${utilisateur.actif ? 'bg-success' : 'bg-error'}`} />
+                        {utilisateur.actif ? 'Actif' : 'Non actif'}
+                      </span>
+                      <span className='badge badge-secondary badge-outline gap-1'>
+                        <ShieldUser className='size-3.5' /> {userRole}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className='mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm'>
+                  <div className='rounded-xl bg-slate-50 p-3'>
+                    <p className='text-xs uppercase tracking-wide text-slate-500'>Nom d utilisateur</p>
+                    <p className='font-semibold text-secondary break-all'>{utilisateur.username || '-'}</p>
+                  </div>
+                  <div className='rounded-xl bg-slate-50 p-3'>
+                    <p className='text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1'>
+                      <CalendarDays className='size-3.5' /> Date de naissance
+                    </p>
+                    <p className='font-semibold'>{utilisateur.dateNaissance || '-'}</p>
+                  </div>
+                  <div className='rounded-xl bg-slate-50 p-3 md:col-span-2'>
+                    <p className='text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1'>
+                      <Mail className='size-3.5' /> Email
+                    </p>
+                    <p className='font-semibold text-secondary break-all'>{utilisateur.email || '-'}</p>
+                  </div>
+                </div>
+
+                <div className='mt-4 flex flex-wrap justify-end gap-2'>
+                  <Link to={`/admin/modifier-utilisateur/${utilisateur.id}`} className='btn btn-sm md:btn-md btn-secondary'>
+                    Modifier
+                  </Link>
+                  {utilisateur.actif ? (
+                    <button className='btn btn-sm md:btn-md btn-accent' onClick={() => { setActionUserId(utilisateur.id); desactivateUser(utilisateur.id)}}>
+                      Désactiver compte
+                    </button>
+                  ) : (
+                    <button className='btn btn-sm md:btn-md btn-accent' onClick={() => { setActionUserId(utilisateur.id); activateUser(utilisateur.id)}}>
+                      Activer compte
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

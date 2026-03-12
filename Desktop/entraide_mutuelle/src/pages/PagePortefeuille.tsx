@@ -9,8 +9,14 @@ import toast from "react-hot-toast";
 import { useListTransaction } from '../hooks/useTransactions';
 import dayjs from 'dayjs';
 import { formatDate } from '../components/fonctionsUtilitaires';
+import { useLanguage } from '../context/LanguageContext';
 
 const PagePortefeuille = () => {
+  const { t } = useLanguage();
+  const tx = (key: string, fallback: string) => {
+    const value = t(key);
+    return value === key ? fallback : value;
+  };
   const [password, setPassword] = useState("");
   const [submittedPassword, setSubmittedPassword] = useState<string | null>(
     sessionStorage.getItem("passwordVerifiedYennenga") === "true"
@@ -45,7 +51,7 @@ const PagePortefeuille = () => {
       }
 
       if (errorGetSolde) {
-        toast.error("Mot de passe incorrect ou erreur réseau", { duration: 3000 });
+        toast.error(tx('wallet.passwordError', 'Mot de passe incorrect ou erreur reseau'), { duration: 3000 });
         sessionStorage.setItem("passwordVerifiedYennenga", "false");
         sessionStorage.removeItem("realPasswordYennenga");
         setSubmittedPassword(null);
@@ -57,7 +63,7 @@ const PagePortefeuille = () => {
     e.preventDefault();
 
     if (password.length < 6) {
-      toast.error("Mot de passe invalide");
+      toast.error(tx('wallet.invalidPassword', 'Mot de passe invalide'));
       return;
     }
 
@@ -153,10 +159,10 @@ const PagePortefeuille = () => {
         <div className='wallet-hero rounded-3xl p-5 md:p-7 mb-5'>
           <div className='flex items-center gap-2 text-xs md:text-sm uppercase tracking-wide opacity-90'>
             <WalletCards className='size-4' />
-            Portefeuille Yennenga
+            {tx('wallet.tag', 'Portefeuille Yennenga')}
           </div>
-          <h1 className='text-3xl md:text-5xl font-extrabold mt-2'>Mon Portefeuille</h1>
-          <p className='mt-2 text-sm md:text-base opacity-95'>Consultez votre solde, vos mouvements recents et gerez la securite de votre compte.</p>
+          <h1 className='text-3xl md:text-5xl font-extrabold mt-2'>{tx('wallet.title', 'Mon Portefeuille')}</h1>
+          <p className='mt-2 text-sm md:text-base opacity-95'>{tx('wallet.subtitle', 'Consultez votre solde, vos mouvements recents et gerez la securite de votre compte.')}</p>
         </div>
 
         {errorMessageGetSolde && (
@@ -168,17 +174,17 @@ const PagePortefeuille = () => {
         <div className='space-y-7 py-7 px-5 bg-base-100 rounded-2xl shadow-xl h-2/3 wallet-card'>
           <div className='md:flex md:justify-between md:px-5 text-sm md:text-base'>
             <div>
-              <span>Identifiant de compte : </span>
+              <span>{tx('wallet.accountId', 'Identifiant de compte')} : </span>
               <span className='font-bold text-secondary'>{id}</span>
             </div>
             <div>
-              <span>Nom d'utilisateur : </span>
+              <span>{tx('wallet.username', "Nom d'utilisateur")} : </span>
               <span className='font-bold text-secondary'>{username}</span>
             </div>
           </div>
 
           <div className='space-y-5 md:space-y-9 md:px-5 flex flex-col'>
-            <h2 className='text-2xl md:text-4xl font-mono'>Solde disponible</h2>
+            <h2 className='text-2xl md:text-4xl font-mono'>{tx('wallet.availableBalance', 'Solde disponible')}</h2>
             <div>
               {isPasswordVerified && solde !== null ? (
                 showBalance ? (
@@ -189,17 +195,17 @@ const PagePortefeuille = () => {
                     <span className='text-3xl md:text-5xl'> Yennenga</span>
                   </>
                 ) : (
-                  <span className='text-3xl md:text-5xl font-bold text-slate-400'>Solde masqué</span>
+                  <span className='text-3xl md:text-5xl font-bold text-slate-400'>{tx('wallet.hiddenBalance', 'Solde masque')}</span>
                 )
               ) : (
-                <span className='text-3xl md:text-5xl font-bold text-slate-400'>Solde verrouillé</span>
+                <span className='text-3xl md:text-5xl font-bold text-slate-400'>{tx('wallet.lockedBalance', 'Solde verrouille')}</span>
               )}
             </div>
 
             {isPasswordVerified && solde !== null && (
               <div className='flex items-center gap-3'>
                 <button className='btn btn-sm btn-ghost' onClick={() => setShowBalance((prev) => !prev)}>
-                  {showBalance ? <EyeOff className='size-4' /> : <Eye className='size-4' />} {showBalance ? 'Masquer' : 'Afficher'}
+                  {showBalance ? <EyeOff className='size-4' /> : <Eye className='size-4' />} {showBalance ? tx('wallet.hide', 'Masquer') : tx('wallet.show', 'Afficher')}
                 </button>
                 <span className='text-sm text-slate-600'>
                   ( <EqualApproximately className='inline size-4' /> {formatMoney(Number(solde || 0) * Number(valeurYennenga || 0))} FCFA )
@@ -213,20 +219,20 @@ const PagePortefeuille = () => {
                 onClick={() =>
                   (document.getElementById("modal_input_password") as HTMLDialogElement).showModal()
                 }>
-                Obtenir mon solde
+                {tx('wallet.getBalance', 'Obtenir mon solde')}
               </button>
             )}
 
             {loadingGetSolde && (
-              <div className='text-sm text-secondary'>Verification en cours...</div>
+              <div className='text-sm text-secondary'>{tx('wallet.checking', 'Verification en cours...')}</div>
             )}
 
             <div className='w-full flex flex-col md:flex-row justify-between md:items-center gap-2'>
               <Link to="/recharge-yennenga" className='btn btn-sm md:btn-md btn-secondary'>
-                Recharger mon compte
+                {tx('wallet.recharge', 'Recharger mon compte')}
               </Link>
               <Link to="/modifier-mot-de-passe-compte-yennenga" className='btn btn-sm md:btn-md btn-secondary'>
-                Modifier mot de passe
+                {tx('wallet.changePassword', 'Modifier mot de passe')}
               </Link>
             </div>
           </div>
@@ -234,26 +240,26 @@ const PagePortefeuille = () => {
 
         <div className='grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5'>
           <div className='transactions-kpi'>
-            <p>Total operations ({period}j)</p>
+            <p>{tx('wallet.totalOps', 'Total operations')} ({period}j)</p>
             <h3>{stats.total}</h3>
           </div>
           <div className='transactions-kpi'>
-            <p>Total recharge ({period}j)</p>
+            <p>{tx('wallet.totalRecharge', 'Total recharge')} ({period}j)</p>
             <h3>{formatMoney(stats.recharged)}</h3>
           </div>
           <div className='transactions-kpi'>
-            <p>Total depense ({period}j)</p>
+            <p>{tx('wallet.totalSpent', 'Total depense')} ({period}j)</p>
             <h3>{formatMoney(stats.spent)}</h3>
           </div>
           <div className='transactions-kpi'>
-            <p>En attente ({period}j)</p>
+            <p>{tx('wallet.pending', 'En attente')} ({period}j)</p>
             <h3>{stats.pending}</h3>
           </div>
         </div>
 
         <div className='mt-5 wallet-card bg-base-100 rounded-2xl p-4 shadow-xl'>
           <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-3'>
-            <h3 className='text-lg md:text-2xl font-bold'>Activites recentes</h3>
+            <h3 className='text-lg md:text-2xl font-bold'>{tx('wallet.recentActivity', 'Activites recentes')}</h3>
             <div className='rounded-xl border border-secondary/25 bg-base-100 p-1 flex gap-1 w-fit'>
               <button type='button' className={`btn btn-xs ${period === 7 ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setPeriod(7)}>7j</button>
               <button type='button' className={`btn btn-xs ${period === 30 ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setPeriod(30)}>30j</button>
@@ -262,15 +268,15 @@ const PagePortefeuille = () => {
 
           <div className='mt-3 rounded-xl border border-sky-200 bg-sky-50/60 px-3 py-2 flex items-center justify-between gap-3'>
             <div>
-              <p className='text-sm font-semibold text-slate-700'>Evolution recente du portefeuille</p>
-              <p className='text-xs text-slate-500'>Tendance cumulative des credits/debits sur {period} jours</p>
+              <p className='text-sm font-semibold text-slate-700'>{tx('wallet.recentEvolution', 'Evolution recente du portefeuille')}</p>
+              <p className='text-xs text-slate-500'>{tx('wallet.trend', 'Tendance cumulative des credits/debits sur')} {period} {tx('wallet.days', 'jours')}</p>
             </div>
             <WalletSparkline data={evolutionData} />
           </div>
 
           <div className='mt-4 flex flex-col gap-2'>
             {filteredTransactions.length === 0 ? (
-              <div className='text-sm text-slate-600'>Aucune operation recente.</div>
+              <div className='text-sm text-slate-600'>{tx('wallet.noRecent', 'Aucune operation recente.')}</div>
             ) : (
               filteredTransactions.slice(0, 6).map((trans: any) => (
                 <div key={trans.id} className='transactions-card'>
@@ -281,7 +287,7 @@ const PagePortefeuille = () => {
                     </div>
                     <span className='font-bold'>{trans.montant} Yennenga</span>
                   </div>
-                  <p className='text-xs mt-1'>Statut: <span className='font-semibold'>{trans.statut}</span></p>
+                  <p className='text-xs mt-1'>{tx('wallet.status', 'Statut')}: <span className='font-semibold'>{trans.statut}</span></p>
                 </div>
               ))
             )}
@@ -289,7 +295,7 @@ const PagePortefeuille = () => {
 
           <div className='mt-4 flex justify-end'>
             <Link to={`/transactions?period=${period === 7 ? 'semaine' : 'mois'}`} className='btn btn-sm btn-outline'>
-              Voir tout l'historique
+              {tx('wallet.viewAllHistory', "Voir tout l'historique")}
             </Link>
           </div>
         </div>
@@ -297,14 +303,14 @@ const PagePortefeuille = () => {
         <div className='mt-5 wallet-card bg-base-100 rounded-2xl p-4 shadow-xl'>
           <div className='flex items-center gap-2 text-secondary font-semibold mb-2'>
             <ShieldCheck className='size-5' />
-            Securite du portefeuille
+            {tx('wallet.security', 'Securite du portefeuille')}
           </div>
           <p className='text-sm text-slate-600'>
-            Pensez a changer regulierement le mot de passe de votre compte Yennenga et ne le partagez jamais.
+            {tx('wallet.securityText', 'Pensez a changer regulierement le mot de passe de votre compte Yennenga et ne le partagez jamais.')}
           </p>
           <div className='mt-3'>
             <Link to="/modifier-mot-de-passe-compte-yennenga" className='btn btn-sm btn-outline'>
-              <KeyRound className='size-4' /> Modifier mon mot de passe portefeuille
+              <KeyRound className='size-4' /> {tx('wallet.changeWalletPassword', 'Modifier mon mot de passe portefeuille')}
             </Link>
           </div>
         </div>
@@ -318,7 +324,7 @@ const PagePortefeuille = () => {
           <button
             className='btn btn-sm md:btn-md btn-link text-secondary'
             onClick={() => (document.getElementById("courbe-yennenga") as HTMLDialogElement).showModal()}>
-            Voir le cours
+            {tx('wallet.viewRate', 'Voir le cours')}
           </button>
         </div>
       </div>
@@ -326,13 +332,13 @@ const PagePortefeuille = () => {
       {/* Modal mot de passe */}
       <dialog id="modal_input_password" className="modal modal-bottom sm:modal-middle">
         <div className="modal-box">
-          <h3 className="font-bold text-lg">Obtenir mon solde</h3>
-          <p className="pt-4">Veuillez entrer le mot de passe de votre compte Yennenga</p>
+          <h3 className="font-bold text-lg">{tx('wallet.getBalance', 'Obtenir mon solde')}</h3>
+          <p className="pt-4">{tx('wallet.passwordPrompt', 'Veuillez entrer le mot de passe de votre compte Yennenga')}</p>
           <div className="modal-action flex flex-col">
             <form onSubmit={handleSubmitPassword} className='space-y-3'>
               <input
                 type="password"
-                placeholder='Mot de passe'
+                placeholder={tx('wallet.password', 'Mot de passe')}
                 maxLength={6}
                 inputMode='numeric'
                 className='input input-lg input-secondary w-full'
@@ -340,8 +346,8 @@ const PagePortefeuille = () => {
                 required
               />
               <div className='space-x-3 flex justify-end'>
-                <button type='submit' className="btn btn-secondary">Ok</button>
-                <button type="button" className="btn" onClick={() => (document.getElementById("modal_input_password") as HTMLDialogElement).close()}>Annuler</button>
+                <button type='submit' className="btn btn-secondary">{tx('wallet.ok', 'Ok')}</button>
+                <button type="button" className="btn" onClick={() => (document.getElementById("modal_input_password") as HTMLDialogElement).close()}>{tx('wallet.cancel', 'Annuler')}</button>
               </div>
             </form>
           </div>
@@ -352,10 +358,10 @@ const PagePortefeuille = () => {
       <dialog id="courbe-yennenga" className="modal modal-bottom sm:modal-middle">
         <div className="modal-box">
           <div className="modal-action flex flex-col">
-            <h1 className='text-2xl font-semibold'>Cours du Yennenga</h1>
+            <h1 className='text-2xl font-semibold'>{tx('wallet.yennengaRate', 'Cours du Yennenga')}</h1>
             <CourbeYennenga />
             <form method="dialog" className='flex justify-end gap-9 w-full'>
-              <button className="btn">Fermer</button>
+              <button className="btn">{tx('wallet.close', 'Fermer')}</button>
             </form>
           </div>
         </div>

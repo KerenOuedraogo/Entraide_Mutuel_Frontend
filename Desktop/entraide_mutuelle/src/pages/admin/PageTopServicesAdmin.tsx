@@ -3,6 +3,7 @@ import MenuAdmin from '../../components/MenuAdmin'
 import { useListTopServ } from '../../hooks/useServices'
 import toast from 'react-hot-toast';
 import { truncate } from '../../components/fonctionsUtilitaires';
+import AdminBackButton from '../../components/AdminBackButton';
 
 const PageTopServicesAdmin = () => {
   const { topServices, errorTopServices } = useListTopServ();
@@ -17,6 +18,8 @@ const PageTopServicesAdmin = () => {
       <div className="min-h-screen p-5 flex flex-col gap-4 overflow-y-auto scroll-smooth">
         <MenuAdmin />
         <div className='mt-32'>
+          <AdminBackButton to='/gestion-des-services' />
+
           <h1 className='text-xl md:text-3xl font-bold mb-5'>Classement des services à la une</h1>
           <div className='flex flex-col'>
             {
