@@ -1,4 +1,4 @@
-import { Bell, CircleUserRound, Handshake, Home, Menu as MenuIcon, ScrollText, Settings, Wallet, X } from 'lucide-react'
+import { Bell, CircleUserRound, Handshake, Home, Menu as MenuIcon, ScrollText, Settings, Wallet, X, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../context/AuthContext';
@@ -60,6 +60,7 @@ const Menu = () => {
       isActive: position === '/services' || position.startsWith('/service'),
     },
     { to: '/portefeuille', label: t('menu.wallet'), icon: Wallet, isActive: position === '/portefeuille' },
+    { to: '/messagerie', label: t('messaging'), icon: MessageCircle, isActive: position === '/messagerie' },
     { to: '/parametre', label: t('menu.settings'), icon: Settings, isActive: position === '/parametre' },
   ];
 

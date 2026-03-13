@@ -52,6 +52,7 @@ import PageGestionCommission from '../pages/admin/PageGestionCommission'
 import PageCreationProfilUtilisateur from '../pages/admin/PageCreationProfilUtilisateur'
 import PageModifierUtilisateurAdmin from '../pages/admin/PageModifierUtilisateurAdmin'
 import PageCreationServiceAdmin from '../pages/admin/PageCreationServiceAdmin'
+import { PageMessaging } from '../pages/PageMessaging'
 
 
 export default function AppRoutes() {
@@ -121,6 +122,7 @@ export default function AppRoutes() {
         <Route path='/nouveau-service' element={<PageCreationService />} />
         <Route path='/parametre' element={<PageParametre />} />
         <Route path='/notifications' element={<PageNotifications />} />
+        <Route path='/messagerie' element={<PageMessaging />} />
 
       </Route>
 
