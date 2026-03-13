@@ -142,7 +142,11 @@ const PageCategorieAdmin = () => {
                   </div>
                   <div className='flex items-center gap-3'>
                     {/* Modal de modification */}
-                    <button className='btn btn-sm md:btn-md btn-secondary' onClick={() => {
+                    <button
+                      className='btn btn-sm md:btn-md btn-secondary'
+                      title={`Modifier la categorie ${categorie.libelle}`}
+                      aria-label={`Modifier la categorie ${categorie.libelle}`}
+                      onClick={() => {
                       setFormDataUpdate({
                         libelle: categorie.libelle,
                         active: categorie.active
@@ -175,7 +179,14 @@ const PageCategorieAdmin = () => {
                     </dialog>
 
                     {/*Modal de confirmation avant suppression */}
-                    <button className='btn btn-sm md:btn-md btn-error' onClick={() => document.getElementById(`suppression_modal_${categorie.id}`).showModal()}> <Trash2Icon color='#fff' /> </button>
+                    <button
+                      className='btn btn-sm md:btn-md btn-error'
+                      title={`Supprimer la categorie ${categorie.libelle}`}
+                      aria-label={`Supprimer la categorie ${categorie.libelle}`}
+                      onClick={() => document.getElementById(`suppression_modal_${categorie.id}`).showModal()}
+                    >
+                      <Trash2Icon color='#fff' />
+                    </button>
                     <dialog id={`suppression_modal_${categorie.id}`} className="modal modal-bottom sm:modal-middle">
                       <div className="modal-box">
                         <h3 className="font-bold text-lg">Etes-vous sûr de vouloir supprimer cette catégorie ?</h3>
