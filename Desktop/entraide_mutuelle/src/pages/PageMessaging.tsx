@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import { LanguageContext } from '../context/LanguageContext';
+import { useLanguage } from '../context/LanguageContext';
 import { AuthContext } from '../context/AuthContext';
 import {
   useConversations,
@@ -16,7 +16,7 @@ import { ConversationWithDetails } from '../types/messagingType';
 import toast from 'react-hot-toast';
 
 export const PageMessaging = () => {
-  const { tx } = useContext(LanguageContext);
+  const { tx } = useLanguage();
   const { user } = useContext(AuthContext);
   const [selectedConversation, setSelectedConversation] = useState<ConversationWithDetails | null>(
     null
