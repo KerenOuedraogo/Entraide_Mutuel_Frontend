@@ -25,7 +25,7 @@ export const ChatWindow = ({
   isLoading = false,
   onMarkAsRead,
 }: ChatWindowProps) => {
-  const { tx } = useContext(LanguageContext);
+  const { t: tx } = useLanguage();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
