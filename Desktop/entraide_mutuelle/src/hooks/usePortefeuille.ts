@@ -42,6 +42,38 @@ export const useGetSolde = (motDePasse: string | null) => {
   return { solde, errorGetSolde, errorMessageGetSolde, loadingGetSolde };
 };
 
+export const useVerifyWalletPassword = () => {
+  const [loadingVerifyWalletPassword, setLoadingVerifyWalletPassword] = useState(false);
+  const [errorVerifyWalletPassword, setErrorVerifyWalletPassword] = useState<string | null>(null);
+
+  const verifyWalletPassword = async (motDePasse: string): Promise<boolean> => {
+    setLoadingVerifyWalletPassword(true);
+    setErrorVerifyWalletPassword(null);
+
+    try {
+      await axiosInstance.get(`/yennenga-wallet/balance/${motDePasse}`);
+      return true;
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err) && err.response) {
+        setErrorVerifyWalletPassword(
+          err.response.data?.debugMessage || "Mot de passe portefeuille invalide"
+        );
+      } else {
+        setErrorVerifyWalletPassword("Erreur inattendue lors de la verification du mot de passe");
+      }
+      return false;
+    } finally {
+      setLoadingVerifyWalletPassword(false);
+    }
+  };
+
+  return {
+    verifyWalletPassword,
+    loadingVerifyWalletPassword,
+    errorVerifyWalletPassword,
+  };
+};
+
 
 export const useChangePassword = ()=>{
   const [successChangePassword, setSuccessChangePassword] = useState(null);

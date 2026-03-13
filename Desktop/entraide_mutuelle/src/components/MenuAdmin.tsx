@@ -24,10 +24,10 @@ const MenuAdmin = () => {
 
   return (
     <>
-      <div className='flex justify-between bg-base-100/95 backdrop-blur-sm h-22 px-5 py-2 rounded-3xl shadow-xl fixed right-6 left-6 z-10 border border-slate-200/70'>
+      <div className='topbar-shell flex justify-between backdrop-blur-sm h-22 px-5 py-2 rounded-3xl shadow-xl fixed right-6 left-6 z-10'>
         <div className='flex items-center justify-between md:justify-start w-2/3 pr-7 md:pr-0 gap-2'>
           <img src="/essitechcourt.png" alt="logo-essitech" className='w-14 md:w-20' />
-          <h1 className='hidden md:block text-2xl font-bold text-secondary'>Essitech Entraide Mutuelle</h1>
+          <h1 className='hidden md:block text-2xl font-bold text-blue-600'>Essitech Entraide Mutuelle</h1>
         </div>
         <div className='flex items-center gap-3 md:gap-5 '>
           <Link to="/creation-profil-utilisateur" className="btn btn-xs md:btn-sm btn-secondary">

@@ -158,7 +158,7 @@ const PageTransactions = () => {
 
           <div className='mt-9 hidden md:block' >
             {sortedTransaction.length === 0 ? null
-              : <div className='bg-secondary grid grid-cols-5 items-center text-sm md:text-base text-base-100 font-semibold rounded-t-2xl'>
+              : <div className='transactions-table-head bg-secondary grid grid-cols-5 items-center text-sm md:text-base text-base-100 font-semibold rounded-t-2xl'>
                 <span className='text-center pl-3 md:pl-0 h-12 content-center-safe'>{tx('transactions.colDate', 'Date')}</span>
                 <span className='text-center h-12 content-center-safe'>{tx('transactions.colId', 'Id')}</span>
                 <span className='text-center h-12 content-center-safe'>{tx('transactions.colType', 'Type')}</span>
@@ -171,7 +171,7 @@ const PageTransactions = () => {
             <div>
               {sortedTransaction.length === 0 ? <div className='text-sm md:text-base'>{tx('transactions.none', 'Aucune transaction disponible.')}</div>
                 : sortedTransaction.map((trans: any) => (
-                  <div key={trans.id} className='btn btn-ghost h-14 bg-base-100 grid grid-cols-5 text-xs font-semibold'>
+                  <div key={trans.id} className='transactions-table-row btn btn-ghost h-14 bg-base-100 grid grid-cols-5 text-xs font-semibold'>
                     <div className='col-start-1 col-end-2 text-center h-12 content-center-safe'>
                       <ul>
                         <li className='md:text-lg'>{formatDate(trans.date)}</li>

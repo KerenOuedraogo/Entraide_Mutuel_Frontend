@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext'
 import Menu from '../components/Menu'
 import MenuAdmin from '../components/MenuAdmin'
 import toast from 'react-hot-toast'
+import { ThemeMode, useTheme } from '../context/ThemeContext';
 
 type SettingItem = {
   title: string;
@@ -21,7 +22,7 @@ const SettingAction = ({ item }: { item: SettingItem }) => {
   const baseClass = `group flex items-center justify-between rounded-2xl p-4 md:p-5 border transition-all duration-300 hover:-translate-y-0.5 ${
     item.danger
       ? 'border-error/30 bg-error/5 hover:bg-error/10'
-      : 'border-slate-200 bg-base-100 hover:border-secondary/50 hover:bg-slate-50'
+      : 'border-base-300 bg-base-100 hover:border-secondary/50 hover:bg-base-200/70'
   }`;
 
   const content = (
@@ -31,11 +32,11 @@ const SettingAction = ({ item }: { item: SettingItem }) => {
           <item.icon className='size-5' />
         </div>
         <div>
-          <h3 className={`font-semibold ${item.danger ? 'text-error' : 'text-slate-800'}`}>{item.title}</h3>
-          <p className='text-xs md:text-sm text-slate-500'>{item.subtitle}</p>
+          <h3 className={`font-semibold ${item.danger ? 'text-error' : 'text-base-content'}`}>{item.title}</h3>
+          <p className='text-xs md:text-sm text-base-content/70'>{item.subtitle}</p>
         </div>
       </div>
-      <span className='text-slate-400 group-hover:text-secondary transition-colors'>{t('settings.open')}</span>
+      <span className='text-base-content/60 group-hover:text-secondary transition-colors'>{t('settings.open')}</span>
     </>
   );
 
@@ -60,7 +61,9 @@ const PageParametre = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [showLanguageModal, setShowLanguageModal] = useState(false);
+  const [showDisplayModal, setShowDisplayModal] = useState(false);
   const { t, language, setLanguage, supportedLanguages } = useLanguage();
+  const { mode, setMode } = useTheme();
 
   const role = sessionStorage.getItem("role");
 
@@ -73,6 +76,12 @@ const PageParametre = () => {
     setLanguage(selectedLanguage);
     toast.success(`${t('settings.languageApplied')}: ${supportedLanguages.find((lang) => lang.code === selectedLanguage)?.label || selectedLanguage}`);
     setShowLanguageModal(false);
+  };
+
+  const handleChangeDisplay = (selectedMode: ThemeMode) => {
+    setMode(selectedMode);
+    toast.success(`${t('settings.displayApplied')}: ${t(`settings.theme.${selectedMode}`)}`);
+    setShowDisplayModal(false);
   };
 
   const accountItems: SettingItem[] = [
@@ -95,6 +104,7 @@ const PageParametre = () => {
       title: t('settings.display'),
       subtitle: t('settings.displayDesc'),
       icon: Eye,
+      action: () => setShowDisplayModal(true),
     },
     {
       title: t('settings.notifications'),
@@ -164,7 +174,7 @@ const PageParametre = () => {
 
       {/**===================================== BODY ================================== */}
       <div className='mt-32 md:pl-40 md:pr-24'>
-        <div className='rounded-3xl p-5 md:p-7 bg-linear-to-r from-slate-900 via-blue-800 to-cyan-700 text-base-100 shadow-xl border border-blue-300/20 mb-5'>
+        <div className='rounded-3xl p-5 md:p-7 bg-linear-to-r from-slate-900 via-blue-800 to-cyan-700 text-white shadow-xl border border-blue-300/20 mb-5'>
           <div className='flex items-center gap-2 text-xs md:text-sm uppercase tracking-wide opacity-90'>
             <ShieldCheck className='size-4' />
             {t('settings.headerTag')}
@@ -176,7 +186,7 @@ const PageParametre = () => {
         </div>
 
         {/**========= Bar de recherche ========= */}
-        <div className='bg-base-100 p-4 rounded-2xl shadow border border-slate-200/70'>
+        <div className='bg-base-100 p-4 rounded-2xl shadow border border-base-300'>
           <label className='input input-bordered flex items-center gap-2 w-full'>
             <Search className='size-4 opacity-70' />
             <input
@@ -187,7 +197,7 @@ const PageParametre = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </label>
-          <p className='text-xs md:text-sm text-slate-500 mt-2'>
+          <p className='text-xs md:text-sm text-base-content/70 mt-2'>
             {totalMatches} {t('settings.optionsFound')}
           </p>
         </div>
@@ -227,7 +237,7 @@ const PageParametre = () => {
           )}
 
           {totalMatches === 0 && (
-            <div className='bg-base-100 rounded-2xl p-5 border border-slate-200 text-slate-600'>
+            <div className='bg-base-100 rounded-2xl p-5 border border-base-300 text-base-content/80'>
               {t('settings.noResult')}
             </div>
           )}
@@ -238,7 +248,7 @@ const PageParametre = () => {
         <dialog open className='modal modal-bottom sm:modal-middle'>
           <div className='modal-box'>
             <h3 className='font-bold text-lg'>{t('settings.languageModalTitle')}</h3>
-            <p className='py-3 text-sm text-slate-600'>{t('settings.languageModalDesc')}</p>
+            <p className='py-3 text-sm text-base-content/70'>{t('settings.languageModalDesc')}</p>
 
             <div className='grid grid-cols-1 gap-2'>
               {supportedLanguages.map((lang) => (
@@ -256,6 +266,35 @@ const PageParametre = () => {
 
             <div className='modal-action'>
               <button type='button' className='btn' onClick={() => setShowLanguageModal(false)}>
+                {t('settings.close')}
+              </button>
+            </div>
+          </div>
+        </dialog>
+      )}
+
+      {showDisplayModal && (
+        <dialog open className='modal modal-bottom sm:modal-middle'>
+          <div className='modal-box'>
+            <h3 className='font-bold text-lg'>{t('settings.displayModalTitle')}</h3>
+            <p className='py-3 text-sm text-base-content/70'>{t('settings.displayModalDesc')}</p>
+
+            <div className='grid grid-cols-1 gap-2'>
+              {(['light', 'dark', 'system'] as ThemeMode[]).map((themeMode) => (
+                <button
+                  key={themeMode}
+                  type='button'
+                  onClick={() => handleChangeDisplay(themeMode)}
+                  className={`btn justify-between ${mode === themeMode ? 'btn-secondary' : 'btn-outline'}`}
+                >
+                  <span>{t(`settings.theme.${themeMode}`)}</span>
+                  <span className='text-xs uppercase'>{themeMode}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className='modal-action'>
+              <button type='button' className='btn' onClick={() => setShowDisplayModal(false)}>
                 {t('settings.close')}
               </button>
             </div>

@@ -2,7 +2,7 @@ import { EqualApproximately } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../context/AuthContext';
 import Menu from '../components/Menu';
-import { useRechargeCompte } from '../hooks/usePortefeuille';
+import { useRechargeCompte, useVerifyWalletPassword } from '../hooks/usePortefeuille';
 import { useGetYennenga } from '../hooks/useYennenga';
 import React, { useState } from 'react';
 import CourbeYennenga from '../components/CourbeYennenga';
@@ -13,10 +13,16 @@ const PageRechargeCompte = () => {
   const [formDataMontant, setFormDataMontant] = useState({
     "montant" : 0
   });
+  const [walletPassword, setWalletPassword] = useState('');
 
   const { valeurYennenga } = useGetYennenga();
 
   const { rechargeCompte, successRecharge, errorRecharge, loadingRecharge } = useRechargeCompte();
+  const {
+    verifyWalletPassword,
+    loadingVerifyWalletPassword,
+    errorVerifyWalletPassword,
+  } = useVerifyWalletPassword();
 
   const navigate = useNavigate();
 
@@ -29,6 +35,31 @@ const PageRechargeCompte = () => {
       toast.error("Votre recharge n'a pas pu être effectuée")
     }
   },[successRecharge, errorRecharge, navigate])
+
+  const handleRechargeWithPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (formDataMontant.montant <= 0) {
+      toast.error('Veuillez entrer un montant valide');
+      return;
+    }
+
+    if (walletPassword.length < 4 || walletPassword.length > 6) {
+      toast.error('Le mot de passe portefeuille doit contenir entre 4 et 6 chiffres');
+      return;
+    }
+
+    const isValidPassword = await verifyWalletPassword(walletPassword);
+
+    if (!isValidPassword) {
+      toast.error(errorVerifyWalletPassword || 'Mot de passe portefeuille incorrect');
+      return;
+    }
+
+    rechargeCompte(formDataMontant);
+    setWalletPassword('');
+    (document.getElementById('validation_password_recharge') as HTMLDialogElement).close();
+  };
 
   return (
     <>
@@ -70,11 +101,58 @@ const PageRechargeCompte = () => {
               <div className="modal-action">
 
                 <form method="dialog" className='flex justify-center gap-9 w-full'>
-                  <button className='btn btn-secondary' onClick={() => rechargeCompte(formDataMontant)} >Confirmer</button>
+                  <button
+                    className='btn btn-secondary'
+                    type='button'
+                    onClick={() => {
+                      (document.getElementById('confirme_recharge') as HTMLDialogElement).close();
+                      (document.getElementById('validation_password_recharge') as HTMLDialogElement).showModal();
+                    }}
+                    disabled={formDataMontant.montant <= 0}
+                  >
+                    Continuer
+                  </button>
                   {/* if there is a button in form, it will close the modal */}
                   <button className="btn">Annuler</button>
                 </form>
               </div>
+            </div>
+          </dialog>
+
+          <dialog id={'validation_password_recharge'} className='modal modal-bottom sm:modal-middle'>
+            <div className='modal-box'>
+              <h3 className='font-bold text-lg text-center'>Validation de la recharge</h3>
+              <p className='py-4 text-justify'>
+                Entrez le mot de passe de votre compte Yennenga pour confirmer cette recharge.
+              </p>
+              <form onSubmit={handleRechargeWithPassword} className='space-y-3'>
+                <input
+                  type='password'
+                  value={walletPassword}
+                  onChange={(e) => setWalletPassword(e.target.value)}
+                  inputMode='numeric'
+                  maxLength={6}
+                  minLength={4}
+                  placeholder='Mot de passe portefeuille'
+                  className='input input-secondary w-full'
+                  required
+                />
+                <div className='modal-action'>
+                  <button className='btn btn-secondary' type='submit' disabled={loadingRecharge || loadingVerifyWalletPassword}>
+                    {loadingVerifyWalletPassword ? 'Verification...' : 'Confirmer la recharge'}
+                  </button>
+                  <button
+                    className='btn'
+                    type='button'
+                    onClick={() => {
+                      setWalletPassword('');
+                      (document.getElementById('validation_password_recharge') as HTMLDialogElement).close();
+                    }}
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </form>
             </div>
           </dialog>
 

@@ -65,14 +65,14 @@ const Menu = () => {
 
   return (
     <>
-      <div className='flex justify-between bg-base-100/95 backdrop-blur-sm h-22 px-5 py-2 rounded-3xl shadow-xl fixed right-6 left-6 md:left-30 z-20 border border-slate-200/70'>
+      <div className='topbar-shell flex justify-between backdrop-blur-sm h-22 px-5 py-2 rounded-3xl shadow-xl fixed right-6 left-6 md:left-30 z-20'>
         <div className='flex items-center justify-between w-full pr-2 md:pr-7'>
           <button className='btn btn-ghost btn-circle' onClick={() => setShowMenu((prev) => !prev)}>
             {showMenu ? <X className='size-6' /> : <MenuIcon className='size-6' />}
           </button>
           <div className='md:flex md:items-center md:gap-2'>
             <img src="/essitechcourt.png" alt="logo-essitech" className='w-16' />
-            <h1 className='hidden md:block text-2xl font-bold text-secondary'>Essitech Entraide Mutuelle</h1>
+            <h1 className='hidden md:block text-2xl font-bold text-blue-600'>Essitech Entraide Mutuelle</h1>
           </div>
           <div className='flex items-center gap-3 md:gap-5'>
             {position === "/notifications" ?
@@ -126,7 +126,7 @@ const Menu = () => {
           <div className='flex flex-col gap-2 pb-5 border-b-2 border-secondary pl-4 mt-3'>
             <h3 className='font-bold text-secondary'>{username}</h3>
             <div className='flex items-center gap-2'>
-              <h2 className='text-sm md:text-lg font-bold text-slate-700'>{displayedBalance}</h2>
+              <h2 className='text-sm md:text-lg font-bold text-base-content'>{displayedBalance}</h2>
             </div>
           </div>
           <Link to="/profil" className='flex items-center gap-2 md:text-xl font-semibold border-b-2 border-secondary py-5'>

@@ -235,6 +235,19 @@ const PagePortefeuille = () => {
                 {tx('wallet.changePassword', 'Modifier mot de passe')}
               </Link>
             </div>
+
+            {!isPasswordVerified && (
+              <div className='rounded-xl border border-secondary/20 bg-secondary/5 p-4 text-sm'>
+                <p className='font-semibold mb-1'>Premiere utilisation du portefeuille ?</p>
+                <p className='text-slate-700'>
+                  Definissez d abord votre mot de passe portefeuille. Il sera demande pour afficher le solde
+                  et valider les operations sensibles comme les recharges.
+                </p>
+                <Link to="/modifier-mot-de-passe-compte-yennenga" className='btn btn-xs btn-outline mt-3'>
+                  Configurer mon mot de passe portefeuille
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 

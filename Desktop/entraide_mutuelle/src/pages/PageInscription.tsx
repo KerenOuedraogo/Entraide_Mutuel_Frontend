@@ -86,7 +86,6 @@ const PageInscription = () => {
   const [selectedCategorie, setSelectedCategorie] = useState<string[]>([]);
 
   const { listCateg } = useListCategorie();
-  console.log(listCateg)
 
   const { submitUser, loading, error, success } = useCreateUser();
   const navigate = useNavigate();
@@ -137,20 +136,20 @@ const PageInscription = () => {
 
   return (
     <div className="lg:h-screen">
-      <div className="py-5 lg:py-0 lg:min-h-screen lg:grid lg:grid-cols-3 flex flex-col lg:flex-row justify-center items-center">
+      <div className="py-5 lg:py-0 lg:min-h-screen lg:grid lg:grid-cols-[260px_minmax(0,1fr)] flex flex-col lg:flex-row justify-center items-start lg:items-stretch gap-4 lg:gap-8">
 
         {/*==================== Bloc logo, nom e/se, nom appli =================*/}
         {/*================================ DEBUT ==============================*/}
-        <div className="w-xs lg:w-lg lg:h-full rounded-xl flex flex-col justify-center items-center shadow-lg bg-base-100 lg:ml-32 py-4 lg:py-0">
-          <img src="/essitechcourt.png" alt="logo-essitech" className="w-12 lg:w-18" />
-          <h1 className="text-xl lg:text-4xl font-extrabold text-secondary mt-2">Entraide Mutuelle</h1>
+        <div className="auth-brand-slide w-full max-w-xs lg:max-w-none lg:w-65 lg:h-full rounded-xl flex flex-col justify-start items-center lg:items-start shadow-lg bg-base-100 lg:ml-0 py-3 lg:py-8 lg:px-6">
+          <img src="/essitechcourt.png" alt="logo-essitech" className="w-10 lg:w-12" />
+          <h1 className="text-sm lg:text-xl font-extrabold text-secondary mt-1 text-center lg:text-left">Entraide Mutuelle</h1>
         </div>
 
         {/*================================= FIN ===============================*/}
 
         {/*======================= Formulaire d'inscription ====================*/}
         {/*================================ DEBUT ==============================*/}
-        <form onSubmit={handleSubmit(onSubmit)} className="lg:col-start-2 lg:col-end-4 col-span-2 lg:block lg:p-24 flex flex-col items-center justify-center gap-5 pt-10">
+        <form onSubmit={handleSubmit(onSubmit)} className="lg:block lg:px-12 lg:py-12 flex flex-col items-center justify-start gap-5 pt-4 w-full">
           <div >
             <h2 className="text-3xl lg:text-5xl text-center lg:text-left font-extrabold">Inscription</h2>
             <div className="lg:grid lg:grid-cols-2 lg:pt-10 flex flex-col items-center gap-4">

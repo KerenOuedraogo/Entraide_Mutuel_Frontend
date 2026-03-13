@@ -141,9 +141,9 @@ const PageTransactionsHistoriqAdmin = () => {
             </div>
           </div>
 
-          <div className='hidden md:block mt-5 rounded-2xl border border-slate-200 bg-base-100 overflow-hidden shadow-sm'>
-            <table className='w-full text-sm'>
-              <thead className='bg-slate-100 text-slate-700'>
+          <div className='transactions-admin-wrap hidden md:block mt-5 rounded-2xl border border-slate-200 bg-base-100 overflow-hidden shadow-sm'>
+            <table className='transactions-admin-table w-full text-sm'>
+              <thead className='transactions-admin-head bg-slate-100 text-slate-700'>
                 <tr>
                   <th className='p-3 text-left'>Date</th>
                   <th className='p-3 text-left'>ID</th>
@@ -155,7 +155,7 @@ const PageTransactionsHistoriqAdmin = () => {
               </thead>
               <tbody>
                 {sortedTransaction.map((transac: any) => (
-                  <tr key={transac.id} className='border-b border-slate-100 hover:bg-slate-50 transition-colors'>
+                  <tr key={transac.id} className='transactions-admin-row border-b border-slate-100 hover:bg-slate-50 transition-colors'>
                     <td className='p-3 font-medium'>{formatDate(transac.date)}</td>
                     <td className='p-3'>#{transac.id}</td>
                     <td className='p-3'>{transac.type}</td>
@@ -169,7 +169,7 @@ const PageTransactionsHistoriqAdmin = () => {
               </tbody>
             </table>
             {sortedTransaction.length === 0 && (
-              <div className='p-8 text-center text-slate-500'>Aucune transaction disponible pour les filtres actuels.</div>
+              <div className='transactions-admin-empty p-8 text-center text-slate-500'>Aucune transaction disponible pour les filtres actuels.</div>
             )}
           </div>
 
@@ -199,7 +199,7 @@ const PageTransactionsHistoriqAdmin = () => {
             ))}
           </div>
 
-          {/* <div className='btn btn-ghost h-14 bg-base-100 grid grid-cols-6 font-semibold -mx-4 md:-mx-0 md:text-sm text-xs'>
+          {/* <div className='btn btn-ghost h-14 bg-base-100 grid grid-cols-6 font-semibold -mx-4 md:mx-0 md:text-sm text-xs'>
 
               <div className='col-start-1 col-end-2  text-center h-12 content-center-safe '>
                 <ul>

@@ -280,7 +280,7 @@ const PageAccueil = () => {
                 </button>
               </div>
             </div>
-            <div className='bg-base-100 rounded-2xl shadow-xl flex flex-col gap-3 p-4 border border-secondary/20'>
+            <div className='spotlight-panel rounded-2xl shadow-xl flex flex-col gap-3 p-4'>
               <div ref={spotlightRef} className='flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2'>
                 {featuredCategories.map((categorie) => {
                   const Icon = getServiceIcon(categorie.libelle);
@@ -289,20 +289,20 @@ const PageAccueil = () => {
                       key={categorie.id}
                       type='button'
                       onClick={() => navigate(`/service/${categorie.libelle}`)}
-                      className='snap-start shrink-0 min-w-55 md:min-w-70 rounded-2xl border border-secondary/30 bg-linear-to-br from-base-100 to-blue-50 p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'
+                      className='spotlight-card snap-start shrink-0 min-w-55 md:min-w-70 rounded-2xl p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'
                     >
                       <div className='flex items-center justify-between'>
-                        <Icon className='size-8 text-secondary' />
-                        <Sparkles className='size-4 text-secondary/80' />
+                        <Icon className='spotlight-icon size-8' />
+                        <Sparkles className='spotlight-sparkle size-4' />
                       </div>
-                      <h1 className='text-base md:text-xl text-secondary font-semibold mt-4'>{categorie.libelle}</h1>
-                      <p className='text-xs md:text-sm mt-2 text-gray-600'>{tx('home.discoverCategory', 'Decouvrir les services de cette categorie')}</p>
+                      <h1 className='spotlight-title text-base md:text-xl font-semibold mt-4'>{categorie.libelle}</h1>
+                      <p className='spotlight-subtitle text-xs md:text-sm mt-2'>{tx('home.discoverCategory', 'Decouvrir les services de cette categorie')}</p>
                     </button>
                   );
                 })}
               </div>
               <Link to="/services" className='w-52'>
-                <button className='btn btn-sm md:btn-md btn-secondary rounded-3xl md:w-52'>{tx('home.allServices', 'Tous les services')}</button>
+                <button className='spotlight-cta btn btn-sm md:btn-md rounded-3xl md:w-52'>{tx('home.allServices', 'Tous les services')}</button>
               </Link>
 
             </div>
