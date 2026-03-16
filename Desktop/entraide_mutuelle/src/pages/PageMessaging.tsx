@@ -1,6 +1,5 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { AuthContext } from '../context/AuthContext';
 import {
   useConversations,
   useMessages,
@@ -17,7 +16,7 @@ import toast from 'react-hot-toast';
 
 export const PageMessaging = () => {
   const { tx } = useLanguage();
-  const { user } = useContext(AuthContext);
+  const currentUserId = sessionStorage.getItem('userId') || '';
   const [selectedConversation, setSelectedConversation] = useState<ConversationWithDetails | null>(
     null
   );
@@ -256,7 +255,7 @@ export const PageMessaging = () => {
               {/* Chat messages */}
               <ChatWindow
                 messages={messages}
-                currentUserId={user?.id || ''}
+                currentUserId={currentUserId}
                 participantName={selectedConversation.otherParticipant.name}
                 participantAvatar={selectedConversation.otherParticipant.avatar}
                 onlineStatus={onlineStatus}

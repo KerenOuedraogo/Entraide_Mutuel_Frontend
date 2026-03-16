@@ -7,6 +7,8 @@ export const useNotation = () =>{
   const [errorNotation, setErrorNotation]=useState<string|null>(null)
 
   const noterService = async(note) =>{
+    setSuccessNotation(null);
+    setErrorNotation(null);
     try {
       const response = await axiosInstance.post("/Evaluate", note)
       setSuccessNotation(response.data)
@@ -24,6 +26,8 @@ export const useSignalisation = () =>{
   const [errorSignalisation, setErrorSignalisation]=useState<string|null>(null)
 
   const signalerService = async(signal) =>{
+    setSuccessSignalisation(null);
+    setErrorSignalisation(null);
     try {
       const response = await axiosInstance.post("/Alert-Service", signal)
       setSuccessSignalisation(response.data)
@@ -40,6 +44,11 @@ export const useListSignal = (serviceId:string|number) =>{
   const [errorListSignal, setErrorListSignal] = useState<string|null>(null)
 
   useEffect(()=>{
+    if (serviceId === undefined || serviceId === null || serviceId === "undefined") {
+      setListSignal([]);
+      setErrorListSignal(null);
+      return;
+    }
     const getListSignal = async() =>{
       try {
         const response = await axiosInstance.get(`/Alert-Service/${serviceId}`)
@@ -59,6 +68,11 @@ export const useListNote = (serviceId:string|number) =>{
   const [errorListNote, setErrorListNote] = useState<string|null>(null)
 
    useEffect(()=>{
+    if (serviceId === undefined || serviceId === null || serviceId === "undefined") {
+      setListNote([]);
+      setErrorListNote(null);
+      return;
+    }
     const getListNote = async() =>{
       try {
         const response = await axiosInstance.get(`/Evaluate/${serviceId}`)

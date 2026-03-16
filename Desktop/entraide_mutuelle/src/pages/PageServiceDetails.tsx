@@ -20,7 +20,7 @@ const PageServiceDetails = () => {
 
   const idAsNumber = Number(id);
 
-  const { servById } = useFindServById(idAsNumber);
+  const { servById, loadingServById, errorServById } = useFindServById(idAsNumber);
 
   const { photoService } = useGetPhotoServ(servById.photo)
 
@@ -131,6 +131,38 @@ const PageServiceDetails = () => {
   const [motifOpen, setMotifOpen] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
 
+  if (!id || Number.isNaN(idAsNumber)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Identifiant de service invalide.</p>
+      </div>
+    );
+  }
+
+  if (loadingServById && !servById?.id) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Chargement du service...</p>
+      </div>
+    );
+  }
+
+  if (errorServById) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Erreur lors du chargement du service : {errorServById}</p>
+      </div>
+    );
+  }
+
+  if (!servById?.id) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Aucun service trouvé.</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="min-h-screen p-5 flex flex-col gap-4 overflow-y-auto scroll-smooth">
@@ -212,7 +244,7 @@ const PageServiceDetails = () => {
                   <p className="py-4 text-sm md:text-base text-center">Etes-vous sûr de vouloir effectuer cette action? <br /> Le somme de {servById.montant} Yennenga sera déduite <br className='md:hidden' /> de votre solde.</p>
                   <div className="modal-action">
                     <form method="dialog" className='flex w-full justify-between gap-3 px-7'>
-                      <button className='btn btn-sm md:btn-md btn-success w-1/3 text-base-100' onClick={() => { requestService(servById.montant) }}>Demander</button>
+                      <button className='btn btn-sm md:btn-md btn-success w-1/3 text-base-100' onClick={() => { requestService(servById.id) }}>Demander</button>
                       {/* if there is a button in form, it will close the modal */}
                       <button className="btn btn-sm md:btn-md btn-error w-1/3 text-base-100">Annuler</button>
                     </form>

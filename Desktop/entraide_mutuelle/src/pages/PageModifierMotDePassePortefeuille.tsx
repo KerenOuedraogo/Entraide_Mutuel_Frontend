@@ -23,8 +23,7 @@ const PageModifierMotDePassePortefeuille = () => {
     "confirmNouveauPassword": ''
   })
   const [isFirstSetup, setIsFirstSetup] = useState(false);
-  const [resetChannel, setResetChannel] = useState<'EMAIL' | 'SMS'>('EMAIL');
-  const [resetContact, setResetContact] = useState('');
+
   const [resetCode, setResetCode] = useState('');
   const [resetAccessToken, setResetAccessToken] = useState<string | null>(null);
   const [forgotFormData, setForgotFormData] = useState({
@@ -108,23 +107,7 @@ const PageModifierMotDePassePortefeuille = () => {
 
   const handleAskResetWalletPassword = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (resetChannel === 'EMAIL' && !resetContact.includes('@')) {
-      toast.error('Veuillez entrer une adresse email valide');
-      return;
-    }
-
-    if (resetChannel === 'SMS' && resetContact.replace(/\s+/g, '').length < 8) {
-      toast.error('Veuillez entrer un numero de telephone valide');
-      return;
-    }
-
-    askResetWalletPassword({
-      channel: resetChannel,
-      canal: resetChannel,
-      email: resetChannel === 'EMAIL' ? resetContact : null,
-      telephone: resetChannel === 'SMS' ? resetContact : null,
-    });
+    askResetWalletPassword({});
   };
 
   const handleVerifyResetCode = (e: React.FormEvent) => {
@@ -157,9 +140,6 @@ const PageModifierMotDePassePortefeuille = () => {
     }
 
     resetWalletPassword({
-      resetAccess: resetAccessToken,
-      access: resetAccessToken,
-      codePin: resetCode,
       nouveauComptePassword: forgotFormData.nouveauComptePassword,
       confirmNouveauPassword: forgotFormData.confirmNouveauPassword,
     });
@@ -222,43 +202,12 @@ const PageModifierMotDePassePortefeuille = () => {
           <div className='modal-box max-w-2xl'>
             <h3 className='font-bold text-lg'>Reinitialisation du mot de passe portefeuille</h3>
             <p className='text-sm mt-1'>
-              Choisissez un canal de verification (Email ou SMS), recevez un code, puis definissez votre nouveau mot de passe.
+              Recevez un code de verification par email, puis definissez votre nouveau mot de passe.
             </p>
 
             <div className='divider my-3'>Etape 1</div>
             <form onSubmit={handleAskResetWalletPassword} className='space-y-3'>
-              <div className='flex gap-5'>
-                <label className='label cursor-pointer gap-2'>
-                  <input
-                    type='radio'
-                    name='reset-channel'
-                    className='radio radio-secondary radio-sm'
-                    checked={resetChannel === 'EMAIL'}
-                    onChange={() => setResetChannel('EMAIL')}
-                  />
-                  <span>Email</span>
-                </label>
-                <label className='label cursor-pointer gap-2'>
-                  <input
-                    type='radio'
-                    name='reset-channel'
-                    className='radio radio-secondary radio-sm'
-                    checked={resetChannel === 'SMS'}
-                    onChange={() => setResetChannel('SMS')}
-                  />
-                  <span>SMS</span>
-                </label>
-              </div>
-
-              <input
-                type={resetChannel === 'EMAIL' ? 'email' : 'tel'}
-                className='input input-secondary w-full'
-                placeholder={resetChannel === 'EMAIL' ? 'Entrez votre email' : 'Entrez votre numero de telephone'}
-                value={resetContact}
-                onChange={(e) => setResetContact(e.target.value)}
-                required
-              />
-
+              <p className='text-sm'>Un code de verification sera envoye a votre adresse email enregistree.</p>
               <button type='submit' className='btn btn-secondary btn-sm' disabled={loadingAskResetWalletPassword}>
                 {loadingAskResetWalletPassword ? 'Envoi en cours...' : 'Envoyer le code'}
               </button>
@@ -311,7 +260,7 @@ const PageModifierMotDePassePortefeuille = () => {
                     setResetCode('');
                     setResetAccessToken(null);
                     setForgotFormData({ nouveauComptePassword: '', confirmNouveauPassword: '' });
-                    (document.getElementById('forgot_wallet_password_modal') as HTMLDialogElement).close();
+                    (document.getElementById('forgot_wallet_password_modal') as HTMLDialogElement)?.close();
                   }}
                 >
                   Fermer

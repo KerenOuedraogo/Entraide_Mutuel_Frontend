@@ -29,7 +29,7 @@ export const useRequestService = () =>{
 
   const requestService = async(infoServ)=>{
     try {
-      const response = await axiosInstance.post("/services/requests", infoServ)
+      const response = await axiosInstance.post("/services/requests", { serviceId: infoServ })
       setSuccessRequestServ(response.data)
     } catch (err:any) {
       if (axios.isAxiosError(err) && err.response){

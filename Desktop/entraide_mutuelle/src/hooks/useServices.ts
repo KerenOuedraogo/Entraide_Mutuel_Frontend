@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { listservice } from "../api/services";
 import axiosInstance from "../api/axiosInstance";
 
@@ -7,26 +7,23 @@ export const useListService = () => {
   const [loadingListServ, setLoadingListServ] = useState(false);
   const [errorListServ, setErrorListServ] = useState<string | null>(null);
 
+  const fetchListService = async () => {
+    setLoadingListServ(true);
+    try {
+      const response = await axiosInstance.get("/services");
+      setListServ(response.data);
+    } catch (err:any) {
+      setErrorListServ(err.message || "Erreur lors de l'affichage de la liste des services");
+    } finally {
+      setLoadingListServ(false);
+    }
+  };
+
   useEffect(() => {
-    const getListService = async () => {
-      setLoadingListServ(true);
-
-      try {
-        const response = await axiosInstance.get("/services");
-        setListServ(response.data);
-
-      } catch (err:any) {
-        setErrorListServ(err.message || "Erreur lors de l'affichage de la liste des services");
-        console.log(err)
-      } finally {
-        setLoadingListServ(false);
-      }
-    };
-
-    getListService();
+    fetchListService();
   }, []);
 
-  return { listServ, loadingListServ, errorListServ };
+  return { listServ, loadingListServ, errorListServ, refreshListServ: fetchListService };
 };
 
 
@@ -35,25 +32,23 @@ export const useListServiceEnAttente = () => {
   const [loadingListServEnAttente, setLoadingListServEnAttente] = useState(false);
   const [errorListServEnAttente, setErrorListServEnAttente] = useState<string | null>(null);
 
+  const fetchListServiceEnAttente = async () => {
+    setLoadingListServEnAttente(true);
+    try {
+      const response = await axiosInstance.get("/services/waiting_validate");
+      setListServEnAttente(response.data);
+    } catch (err:any) {
+      setErrorListServEnAttente(err.message || "Erreur lors de l'affichage de la liste des services");
+    } finally {
+      setLoadingListServEnAttente(false);
+    }
+  };
+
   useEffect(() => {
-    const getListServiceEnAttente = async () => {
-      setLoadingListServEnAttente(true);
-
-      try {
-        const response = await axiosInstance.get("/services/waiting_validate");
-        setListServEnAttente(response.data);
-      } catch (err:any) {
-        setErrorListServEnAttente(err.message || "Erreur lors de l'affichage de la liste des services");
-        console.log(err)
-      } finally {
-        setLoadingListServEnAttente(false);
-      }
-    };
-
-    getListServiceEnAttente();
+    fetchListServiceEnAttente();
   }, []);
 
-  return { listServEnAttente, loadingListServEnAttente, errorListServEnAttente };
+  return { listServEnAttente, loadingListServEnAttente, errorListServEnAttente, refreshListServEnAttente: fetchListServiceEnAttente };
 };
 
 
@@ -72,7 +67,7 @@ export const useListServParCateg = (libelle:string) => {
         setListServCateg(response.data);
       } catch (err: any) {
         setError(err.message || "Erreur lors de l'affichage de la liste des services par categorie");
-        console.log(err);
+
       } finally {
         setLoading(false);
       }
@@ -98,7 +93,7 @@ export const useFindServById = (id:number) => {
         setServById(response.data);
       } catch (err: any) {
         setErrorServById(err.message || "Erreur lors de l'affichage du service");
-        console.log(err);
+
       } finally {
         setLoadingServById(false);
       }
@@ -130,7 +125,7 @@ export const useCreateService = () => {
       setSuccessCreation(response.data);
     } catch (err: any) {
       setErrorCreation(err.message || "Erreur lors de la creation du service");
-      console.log(err)
+
     } finally {
       setLoadingCreateService(false);
     }
@@ -153,7 +148,7 @@ export const useDeleteService =()=>{
       setSuccessDelete(response.data)
     } catch (err: any) {
       setErrorDelete(err.message || "Erreur lors de la suppression")
-      console.log(err)
+
     } finally {
       setLoadingDelete(false);
     }
@@ -181,7 +176,7 @@ export const useCreateServiceAdmin = () => {
       setSuccessCreationAdmin(response.data);
     } catch (err: any) {
       setErrorCreationAdmin(err.message || "Erreur lors de la creation du service");
-      console.log(err)
+
     } finally {
       setLoadingCreateServiceAdmin(false);
     }
@@ -227,7 +222,7 @@ export const useListServRendu = () =>{
         setServRendus(response.data);
       } catch (err:any) {
         setErrorServRendus(err.message || "Erreur lors de l'affichage de la liste de services rendus");
-        console.log(err);
+
       }
     }
     listServRendus()
@@ -246,8 +241,8 @@ export const useListServDemande = () =>{
         const response = await axiosInstance.get("/stat/requested-services");
         setServDemandes(response.data);
       } catch (err:any) {
-        setErrorServDemandes(err.message || "Erreur lors de l'affichage de la liste de services demandés");
-        console.log(err);
+        setErrorServDemandes(err.message || "Erreur lors de l'affichage de la liste de services demandÃ©s");
+
       }
     }
     listServDemandes()
@@ -266,8 +261,8 @@ export const useListServPropose = () =>{
         const response = await axiosInstance.get("/stat/offer-services");
         setServProposes(response.data);
       } catch (err:any) {
-        setErrorServProposes(err.message || "Erreur lors de l'affichage de la liste de services demandés");
-        console.log(err);
+        setErrorServProposes(err.message || "Erreur lors de l'affichage de la liste de services demandÃ©s");
+
       }
     }
     listServProposes()
@@ -281,8 +276,10 @@ export const useDemanderService = () =>{
   const [errorDemandeServ, setErrorDemandeServ] = useState<string|null>(null);
 
   const demanderService = async(infoService) =>{
+    setSuccessDemandeServ(null);
+    setErrorDemandeServ(null);
     try {
-      const response = await axiosInstance.post("", infoService)
+      const response = await axiosInstance.post("/services/requests", { serviceId: infoService })
       setSuccessDemandeServ(response.data)
     } catch (err:any) {
       setErrorDemandeServ(err.message || "Erreur lors de la demande du service")
@@ -297,6 +294,8 @@ export const useValidateServ = () =>{
   const [errorValidate, setErrorValidate] = useState<string|null>(null)
 
   const validateService = async(idService:string|number) =>{
+    setSuccessValidate(null);
+    setErrorValidate(null);
     try {
       const response = await axiosInstance.patch(`/services/${idService}/validate-offer`)
       setSuccessValidate(response.data)
@@ -313,8 +312,10 @@ export const useDenyServ = () =>{
   const [errorDeny, setErrorDeny] = useState<string|null>(null)
 
   const denyService = async(idService:string|number, motif:string) =>{
+    setSuccessDeny(null);
+    setErrorDeny(null);
     try {
-      const response = await axiosInstance.patch(`/services/${idService}/deny-offer`, motif)
+      const response = await axiosInstance.patch(`/services/${idService}/deny-offer`, { motif })
       setSuccessDeny(response.data)
     } catch (err:any) {
       setErrorDeny(err.message||"Erreur lors du rejet du service")
@@ -335,8 +336,8 @@ export const useListTopServ = () =>{
         const response = await axiosInstance.get("/top-services");
         setTopServices(response.data);
       } catch (err:any) {
-        setErrorTopServices(err.message || "Erreur lors de l'affichage de la liste de services à la une");
-        console.log(err);
+        setErrorTopServices(err.message || "Erreur lors de l'affichage de la liste de services Ã  la une");
+
       }
     }
     listTopServ()

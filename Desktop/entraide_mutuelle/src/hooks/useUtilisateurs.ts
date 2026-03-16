@@ -87,15 +87,8 @@ export const useCreateUserByAdmin = () => {
       const cleanPayload = sanitizePayload(utilisateur);
       const response = await axiosInstance.post("/users/register", cleanPayload);
       setSuccessCreateUserByAdmin(response.data);
-    } catch (firstErr: any) {
-      try {
-        // Fallback pour certains backends qui exposent la creation admin sur /users/create.
-        const cleanPayload = sanitizePayload(utilisateur);
-        const response = await axiosInstance.post("/users/create", cleanPayload);
-        setSuccessCreateUserByAdmin(response.data);
-      } catch (secondErr: any) {
-        setErrorCreateUserByAdmin(getBackendErrorMessage(secondErr) || getBackendErrorMessage(firstErr));
-      }
+    } catch (err: any) {
+      setErrorCreateUserByAdmin(getBackendErrorMessage(err));
     } finally {
       setLoadingCreateUserByAdmin(false);
     }
@@ -115,23 +108,23 @@ export const useListUsers = () => {
   const [listUsers, setListUsers] = useState([]);
   const [errorListUser, setErrorListUser] = useState(null);
 
-  useEffect(() => {
-    const getUserList = async () => {
-      try {
-        const response = await axiosInstance.get("/users");
-        setListUsers(response.data);
-      } catch (err: any) {
-        setErrorListUser(
-          err.message ||
-            "Erreur lors de l'affichage de la liste des utilisateurs"
-        );
-      }
-    };
+  const fetchUserList = async () => {
+    try {
+      const response = await axiosInstance.get("/users");
+      setListUsers(response.data);
+    } catch (err: any) {
+      setErrorListUser(
+        err.message ||
+          "Erreur lors de l'affichage de la liste des utilisateurs"
+      );
+    }
+  };
 
-    getUserList();
+  useEffect(() => {
+    fetchUserList();
   }, []);
 
-  return { listUsers, errorListUser };
+  return { listUsers, errorListUser, refreshListUsers: fetchUserList };
 };
 
 // //==================================================================================
@@ -140,22 +133,22 @@ export const useGetInfoUser = () => {
   const [user, setUser] = useState({});
   const [errorGetUser, setErrorGetUser] = useState(null);
 
+  const fetchInfoUser = async () => {
+    try {
+      const response = await axiosInstance.get("/users/connect");
+      setUser(response.data);
+    } catch (err: any) {
+      setErrorGetUser(
+        err || "Erreur lors de l'affichage de l'utilisateur connecté"
+      );
+    }
+  };
+
   useEffect(() => {
-    const getInfoUser = async () => {
-      try {
-        const response = await axiosInstance.get("/users/connect");
-        setUser(response.data);
-      } catch (err: any) {
-        setErrorGetUser(
-          err || "Erreur lors de l'affichage de l'utilisateur connecté"
-        );
-        console.log(err);
-      }
-    };
-    getInfoUser();
+    fetchInfoUser();
   }, []);
 
-  return { user, errorGetUser };
+  return { user, errorGetUser, refreshUser: fetchInfoUser };
 };
 
 export const useUpdateUser = () => {
@@ -164,18 +157,49 @@ export const useUpdateUser = () => {
   );
   const [errorUpdateUser, setErrorUpdateUser] = useState<string | null>(null);
 
+  const getBackendErrorMessage = (err: any) => {
+    if (!err) return "Erreur lors de la mise à jour du profil";
+    if (axios.isAxiosError(err)) {
+      return (
+        err.response?.data?.message ||
+        err.response?.data?.debugMessage ||
+        err.response?.data?.error ||
+        err.message ||
+        "Erreur lors de la mise à jour du profil"
+      );
+    }
+    return err.message || "Erreur lors de la mise à jour du profil";
+  };
+
+  const sanitizePayload = (infos: any) => {
+    const payload = {
+      ...infos,
+      telephone: String(infos?.telephone || "").replace(/\s+/g, ""),
+      dateNaissance: infos?.dateNaissance || null,
+      competences: Array.isArray(infos?.competences) ? infos.competences : [],
+    };
+
+    if (!payload.dateNaissance) {
+      delete payload.dateNaissance;
+    }
+    if (!payload.competences?.length) {
+      delete payload.competences;
+    }
+    return payload;
+  };
+
   const updateUser = async (infos) => {
+    setSuccessUpdateUser(null);
+    setErrorUpdateUser(null);
     try {
+      const cleanPayload = sanitizePayload(infos);
       const response = await axiosInstance.patch(
         "/users/personnal-information",
-        infos
+        cleanPayload
       );
       setSuccessUpdateUser(response.data);
     } catch (err: any) {
-      setErrorUpdateUser(
-        err.message || "Erreur lors de la mise à lour du profil"
-      );
-      console.log(err);
+      setErrorUpdateUser(getBackendErrorMessage(err));
     }
   };
 
@@ -267,8 +291,8 @@ export const useChangePasswordUser = () => {
 
   const changePasswordUser = async (newData) => {
     try {
-      const response = await axiosInstance.post(
-        "/users/ask-change-password",
+      const response = await axiosInstance.patch(
+        "/users/change-password",
         newData
       );
       setSuccessChangePasswordUser(response.data);
@@ -340,17 +364,10 @@ export const useVerifyUserCode = () => {
       setuserEmailResponse(response.data);
     } catch (err: any) {
       if (axios.isAxiosError(err) && err.response) {
-        if (err.response.status === 500) {
-          setErrorMessVerifyUserCode(
-            err.response.data.debugMessage || "Erreur serveur"
-          );
-        }
-        setErrorMessVerifyUserCode(
-          err.response.data?.message ||
-            "Erreur lors de la demande de récupération du mot de passe"
-        );
+        const msg = err.response.data?.message || err.response.data?.debugMessage || "Code PIN invalide ou expiré";
+        setErrorMessVerifyUserCode(msg);
       } else {
-        setErrorVerifyUserCode("Erreur inattendue");
+        setErrorVerifyUserCode("Erreur réseau, veuillez vérifier votre connexion");
       }
     }
   };

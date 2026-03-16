@@ -30,7 +30,6 @@ export const useGetCommission = () => {
         setErrorGetCommission(
           err.message || "Erreur lors de l'affichage du taux de commission"
         );
-        console.log(err);
       }
     };
     getCommissionRate();
@@ -55,7 +54,6 @@ export const useUpdateCommission = () => {
       setErrorUpdateCommission(
         err.message || "Erreur lors de la modification du taux de commission"
       );
-      console.log(err);
       return null;
     }
   };

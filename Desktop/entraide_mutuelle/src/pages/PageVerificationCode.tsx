@@ -21,21 +21,17 @@ const PageVerificationCode = () => {
   };
   const {verifyUserCode, userEmailResponse, errorVerifyUserCode, errorMessVerifyUserCode} = useVerifyUserCode()
 
-  if(userEmailResponse){
-    sessionStorage.setItem("emailRecuperation", userEmailResponse)
-  }
-
   const navigate = useNavigate()
 
   React.useEffect(()=>{
     if (userEmailResponse) {
+      sessionStorage.setItem("emailRecuperation", userEmailResponse)
       toast.success("Code reçu avec succès")
       navigate("/nouveau-mot-de-passe")
     }
     if (errorVerifyUserCode) toast.error("Une erreur est survenue, veuillez réessayer...")
-   if (errorMessVerifyUserCode) toast.error("Une erreur est survenue, veuillez réessayer...")
+    if (errorMessVerifyUserCode) toast.error(errorMessVerifyUserCode)
   }, [userEmailResponse, navigate, errorVerifyUserCode, errorMessVerifyUserCode])
-  console.log(userEmailResponse)
 
 
   return (

@@ -15,7 +15,6 @@ export const useCreateCategorie = () => {
 
     try {
       const response = await axiosInstance.post("/categories", categorie);
-      console.log(response);
       setSuccessCreationCateg(response.data);
     } catch (err) {
       setErrorCreationCateg(err.message || "Erreur lors de la creation de la categorie");
@@ -37,8 +36,7 @@ export const useListCategorieRandom = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const getRandomCateg = (allCateg) => {
-    // On retire les doublons par libelle pour eviter les repetitions visuelles.
+  const getAllUniqueCateg = (allCateg) => {
     const uniqueByLibelle = allCateg.filter((categorie, index, array) => {
       const current = String(categorie.libelle || "").trim().toLowerCase();
       return (
@@ -50,30 +48,22 @@ export const useListCategorieRandom = () => {
       );
     });
 
-    return uniqueByLibelle.sort(() => 0.5 - Math.random()).slice(0, 5);
-  }; //fonction permettant de tirer aleatoirement 5 categories dans la liste de toutes categories
+    return uniqueByLibelle.sort((a, b) => String(a.libelle || "").localeCompare(String(b.libelle || "")));
+  };
 
   useEffect(() => {
-    let interval: number;
-
-    const getCategListRand = async () => {
+    const loadCateg = async () => {
       try {
         const response = await axiosInstance.get("/categories");
-        setRandomCateg(getRandomCateg(response.data)); //tirer aleatoirement des categories
-
-        interval = setInterval(() => {
-          setRandomCateg(getRandomCateg(response.data));
-        }, 30000); //toutes les 30 secondes
+        setRandomCateg(getAllUniqueCateg(response.data));
       } catch (err) {
-        setError(err.message || "Erreur lors de l'affichage de la liste de categorie aleatoire");
+        setError(err.message || "Erreur lors de l'affichage de la liste de categorie");
       } finally {
         setLoading(false);
       }
     };
 
-    getCategListRand();
-
-    return () => clearInterval(interval);
+    loadCateg();
   }, []);
 
   return { randomCateg, loading, error };

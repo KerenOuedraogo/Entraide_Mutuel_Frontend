@@ -9,11 +9,10 @@ export const useSubscribe = () => {
   const subscribe = async(plan:string) =>{
     setLoadingSubscription(true);
     try {
-      const response = await axiosInstance.post("/transactions/subcriber", plan);
+      const response = await axiosInstance.post("/transactions/subcriber", { duree: plan });
       setSuccesSubscription(response.data);
     } catch (err:any) {
       setErrorSubscription(err.message || "Erreur lors de l'abonnement à cette formule");
-      console.log(err);
     } finally{
       setLoadingSubscription(false);
     }
@@ -33,7 +32,6 @@ export const useSuscriptionDetails = () => {
         setDetailSubscription(response.data);
       } catch (err:any) {
         setErrorDetailSubscription(err || "Erreur lors de l'affichage des détails de l'abonnement")
-        console.log(err)
       }
     }
 

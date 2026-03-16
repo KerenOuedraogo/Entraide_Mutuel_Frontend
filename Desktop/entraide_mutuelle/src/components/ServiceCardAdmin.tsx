@@ -76,7 +76,7 @@ const ServiceCardAdmin = ({ service }: Props) => {
             <img src={photoService} alt={service.libelle} className='w-full h-32 object-cover rounded-field' />
           ) : (
             <div className='w-full h-32 bg-gray-200 flex items-center justify-center text-gray-500'>
-              Chargement...
+              Aucune photo
             </div>
           )}
         </div>

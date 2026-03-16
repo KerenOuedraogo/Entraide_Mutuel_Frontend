@@ -1,9 +1,11 @@
-import axios from "axios";
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 
-export const BASE_URL =
+/*export const BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  "https://entraidebackend.essitechgroup.com/api/v1";
+  "https://entraidebackend.essitechgroup.com/api/v1";*/
+// Remplace l'adresse internet par mon PC local et mon port 9892
 
+export const BASE_URL = "http://localhost:9892/api/v1";
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
@@ -13,17 +15,16 @@ const axiosInstance = axios.create({
 
 // Ajouter automatiquement le token dans les requêtes si l'utilisateur est connecté
 axiosInstance.interceptors.request.use(
-  (config) => {
+  (config: InternalAxiosRequestConfig) => {
     const token = sessionStorage.getItem("token"); // ou sessionStorage si tu préfères
     if (token) {
-      config.headers.Authorization = `Bearer ${token.toString()}`;
-      console.log("Token ajouté à la requete: ", token);
+      config.headers.Authorization = `Bearer ${token}`;
     } else {
       console.warn("Aucun token trouvé pour la requete");
     }
     return config;
   },
-  (error) => {
+  (error: AxiosError) => {
     return Promise.reject(error);
   }
 );
@@ -42,3 +43,4 @@ axiosInstance.interceptors.request.use(
 // );
 
 export default axiosInstance;
+
