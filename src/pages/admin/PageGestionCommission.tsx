@@ -161,17 +161,18 @@ const PageGestionCommission = () => {
               <br />
               Cette modification affectera immédiatement tous les prix affichés dans l'application.
             </p>
-            <div className="modal-action">
-              <form method="dialog" className='flex justify-center gap-9 w-full'>
+            <div className="modal-action flex justify-center gap-9 w-full">
                 <button
+                  type="button"
                   className='btn btn-primary'
                   onClick={handleConfirmUpdate}
                   disabled={isUpdating}
                 >
                   {isUpdating ? "Mise à jour..." : "Confirmer"}
                 </button>
-                <button className="btn">Annuler</button>
-              </form>
+                <form method="dialog">
+                  <button className="btn" disabled={isUpdating}>Annuler</button>
+                </form>
             </div>
           </div>
         </dialog>

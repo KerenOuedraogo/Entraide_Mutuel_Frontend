@@ -62,10 +62,6 @@ export const useCreateUserByAdmin = () => {
       delete payload.dateNaissance;
     }
 
-    if (!payload.competences?.length) {
-      delete payload.competences;
-    }
-
     return payload;
   };
 
@@ -87,15 +83,8 @@ export const useCreateUserByAdmin = () => {
       const cleanPayload = sanitizePayload(utilisateur);
       const response = await axiosInstance.post("/users/register", cleanPayload);
       setSuccessCreateUserByAdmin(response.data);
-    } catch (firstErr: any) {
-      try {
-        // Fallback pour certains backends qui exposent la creation admin sur /users/create.
-        const cleanPayload = sanitizePayload(utilisateur);
-        const response = await axiosInstance.post("/users/create", cleanPayload);
-        setSuccessCreateUserByAdmin(response.data);
-      } catch (secondErr: any) {
-        setErrorCreateUserByAdmin(getBackendErrorMessage(secondErr) || getBackendErrorMessage(firstErr));
-      }
+    } catch (err: any) {
+      setErrorCreateUserByAdmin(getBackendErrorMessage(err));
     } finally {
       setLoadingCreateUserByAdmin(false);
     }
@@ -149,7 +138,6 @@ export const useGetInfoUser = () => {
         setErrorGetUser(
           err || "Erreur lors de l'affichage de l'utilisateur connecté"
         );
-        console.log(err);
       }
     };
     getInfoUser();
@@ -175,7 +163,6 @@ export const useUpdateUser = () => {
       setErrorUpdateUser(
         err.message || "Erreur lors de la mise à lour du profil"
       );
-      console.log(err);
     }
   };
 
@@ -228,12 +215,14 @@ export const useDesactivateUser = () => {
   const [errorDesactivate, setErrorDesactivate] = useState<string | null>(null);
 
   const desactivateUser = async (idUser: string | number) => {
+    setSuccessDesactivate(null);
+    setErrorDesactivate(null);
     try {
       const response = await axiosInstance.patch(`/users/${idUser}/deactivate`);
       setSuccessDesactivate(response.data);
     } catch (err: any) {
       setErrorDesactivate(
-        err.message || "Erreur lors de la désactivation du compte"
+        err.response?.data?.message || "Erreur lors de la désactivation du compte"
       );
     }
   };
@@ -246,12 +235,14 @@ export const useActivateUser = () => {
   const [errorActivate, setErrorActivate] = useState<string | null>(null);
 
   const activateUser = async (idUser: string | number) => {
+    setSuccessActivate(null);
+    setErrorActivate(null);
     try {
       const response = await axiosInstance.patch(`/users/${idUser}/activate`);
       setSuccessActivate(response.data);
     } catch (err: any) {
       setErrorActivate(
-        err.message || "Erreur lors de la désactivation du compte"
+        err.response?.data?.message || "Erreur lors de l'activation du compte"
       );
     }
   };
@@ -370,9 +361,13 @@ export const useResetPasswordUser = () => {
       );
       setSuccessResetPasswordUser(response.data);
     } catch (err: any) {
-      setErrorResetPasswordUser(
-        err.message || "Erreur lors du changement du mot de passe"
-      );
+      if (axios.isAxiosError(err) && err.response) {
+        setErrorResetPasswordUser(
+          err.response.data?.message || err.response.data?.debugMessage || "Erreur lors du changement du mot de passe"
+        );
+      } else {
+        setErrorResetPasswordUser("Erreur inattendue");
+      }
     }
   };
 

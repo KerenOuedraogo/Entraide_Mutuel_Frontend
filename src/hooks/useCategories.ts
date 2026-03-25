@@ -15,7 +15,6 @@ export const useCreateCategorie = () => {
 
     try {
       const response = await axiosInstance.post("/categories", categorie);
-      console.log(response);
       setSuccessCreationCateg(response.data);
     } catch (err) {
       setErrorCreationCateg(err.message || "Erreur lors de la creation de la categorie");
@@ -50,7 +49,7 @@ export const useListCategorieRandom = () => {
       );
     });
 
-    return uniqueByLibelle.sort(() => 0.5 - Math.random()).slice(0, 5);
+    return uniqueByLibelle.sort(() => 0.5 - Math.random());
   }; //fonction permettant de tirer aleatoirement 5 categories dans la liste de toutes categories
 
   useEffect(() => {

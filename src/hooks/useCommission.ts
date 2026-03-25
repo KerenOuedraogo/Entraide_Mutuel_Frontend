@@ -20,6 +20,7 @@ const normalizeCommissionRate = (payload: any): number => {
 export const useGetCommission = () => {
   const [commissionRate, setCommissionRate] = useState(0);
   const [errorGetCommission, setErrorGetCommission] = useState<string | null>(null);
+  const [loadingGetCommission, setLoadingGetCommission] = useState(true);
 
   useEffect(() => {
     const getCommissionRate = async () => {
@@ -27,16 +28,23 @@ export const useGetCommission = () => {
         const response = await axiosInstance.get("/commission/rate");
         setCommissionRate(normalizeCommissionRate(response.data));
       } catch (err: any) {
-        setErrorGetCommission(
-          err.message || "Erreur lors de l'affichage du taux de commission"
-        );
-        console.log(err);
+        if (err.response) {
+          setErrorGetCommission(
+            err.response.data?.message || "Erreur lors de l'affichage du taux de commission"
+          );
+        } else if (err.request) {
+          setErrorGetCommission("Erreur réseau : vérifiez votre connexion internet");
+        } else {
+          setErrorGetCommission("Erreur inattendue");
+        }
+      } finally {
+        setLoadingGetCommission(false);
       }
     };
     getCommissionRate();
   }, []);
 
-  return { commissionRate, errorGetCommission };
+  return { commissionRate, errorGetCommission, loadingGetCommission };
 };
 
 export const useUpdateCommission = () => {
@@ -52,10 +60,15 @@ export const useUpdateCommission = () => {
       setSuccessUpdateCommission(response.data);
       return normalizeCommissionRate(response.data) || rate;
     } catch (err: any) {
-      setErrorUpdateCommission(
-        err.message || "Erreur lors de la modification du taux de commission"
-      );
-      console.log(err);
+      if (err.response) {
+        setErrorUpdateCommission(
+          err.response.data?.message || err.response.data?.debugMessage || "Erreur lors de la modification du taux de commission"
+        );
+      } else if (err.request) {
+        setErrorUpdateCommission("Erreur réseau : vérifiez votre connexion internet");
+      } else {
+        setErrorUpdateCommission("Erreur inattendue");
+      }
       return null;
     }
   };

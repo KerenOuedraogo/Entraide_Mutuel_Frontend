@@ -95,7 +95,7 @@ const PageServicesDemandes = () => {
                     <p className="py-4 text-center">Etes-vous sûr de vouloir effectuer cette action? <br /> Le somme de {service.montant} Yennenga sera déduite <br className='md:hidden' /> de votre solde.</p>
                     <div className="modal-action">
                       <form method="dialog" className='flex w-full justify-between gap-3 px-7'>
-                        <button className='btn btn-sm md:btn-md btn-success w-1/3 text-base-100' onClick={() => { requestService(service.montant) }}>Demander</button>
+                        <button className='btn btn-sm md:btn-md btn-success w-1/3 text-base-100' onClick={() => { requestService({idService: service.id, montant: service.montant}) }}>Demander</button>
                         <button className="btn btn-sm md:btn-md btn-error w-1/3 text-base-100">Annuler</button>
                       </form>
                     </div>

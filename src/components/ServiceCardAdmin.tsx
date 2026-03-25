@@ -65,7 +65,6 @@ const ServiceCardAdmin = ({ service }: Props) => {
 
   const onSubmitRefu = (data) => {
     denyService(service.id, { ...data });
-    (document.getElementById(`rejection_modal_${service.id}`) as HTMLDialogElement).close()
   }
 
   return (
@@ -109,9 +108,9 @@ const ServiceCardAdmin = ({ service }: Props) => {
         <div className="modal-box">
           <h3 className="font-bold text-lg">Etes-vous sûr de vouloir valider ce service ?</h3>
           <p className="py-4">Si vous le faites, ce service sera maintenant <br /> disponible pour tous les utilisateurs de l'application. <br /> L'utilisateur ayant publié le service <br /> recevra une notification de le validation de son service.</p>
-          <div className="modal-action">
-            <form method="dialog" className='space-x-3'>
-              <button className='btn btn-sm md:btn-md btn-secondary' onClick={() => { validateService(service.id) }}>Valider</button>
+          <div className="modal-action space-x-3">
+            <button type="button" className='btn btn-sm md:btn-md btn-secondary' onClick={() => { validateService(service.id) }}>Valider</button>
+            <form method="dialog">
               <button className="btn btn-sm md:btn-md">Annuler</button>
             </form>
           </div>
@@ -123,15 +122,14 @@ const ServiceCardAdmin = ({ service }: Props) => {
           <h3 className="font-bold text-lg">Etes-vous sûr de vouloir rejeter ce service ?</h3>
           <p className="mt-4">Si vous le faites, la publication de ce service sera annulé. <br /> Veuillez indiquer le motif du refus ci-dessous.</p>
           <div className="modal-action flex flex-col">
-            <form method="dialog" className='space-x-5' onSubmit={handleSubmitRefu(onSubmitRefu)}>
+            <form className='space-x-5' onSubmit={handleSubmitRefu(onSubmitRefu)}>
               <div className='w-full mb-4'>
                 <span className='text-sm'>Motif <span className='text-error'>*</span></span>
                 <input type="text" {...registerRefu("motif")} id="motifRefu" className='input input-secondary w-full md:h-12' placeholder='Donner le motif du rejet' />
                 {errorRefu.motif && <div className="h-9 bg-error px-2 pt-2 text-xs font-semibold rounded-lg border">{errorRefu.motif.message}</div>}
               </div>
               <button type='submit' className='btn btn-sm md:btn-md btn-error'>Rejeter</button>
-
-              <button className="btn btn-sm md:btn-md" onClick={() => (document.getElementById(`rejection_modal_${service.id}`) as HTMLDialogElement).close()}>Annuler</button>
+              <button type="button" className="btn btn-sm md:btn-md" onClick={() => (document.getElementById(`rejection_modal_${service.id}`) as HTMLDialogElement).close()}>Annuler</button>
             </form>
           </div>
         </div>

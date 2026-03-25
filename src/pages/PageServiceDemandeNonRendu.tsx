@@ -9,7 +9,6 @@ import { truncate } from '../components/fonctionsUtilitaires';
 const PageServiceDemandeNonRendu = () => {
 
   const { servDemandes } = useListServDemande();
-  console.log(servDemandes)
 
   const [formDataRequest, setFormDataRequest] = useState({
     "idDemande": 0,
@@ -29,8 +28,6 @@ const PageServiceDemandeNonRendu = () => {
       toast.error("Une erreur est survenue pendant votre confirmation, veuillez réessayer plus tard...")
     }
   }, [successConfirmServiceRendu, errorConfirmServiceRendu])
-
-  console.log(formDataRequest)
 
   return (
     <>

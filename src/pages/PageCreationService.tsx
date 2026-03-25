@@ -62,14 +62,14 @@ const PageCreationService = () => {
 
   const { valeurYennenga } = useGetYennenga();
 
-  const onSubmit = () => {
+  const onSubmit = (data: any) => {
     if (role === "Admin" || role === "Super admin") {
       const formAdmin = new FormData()
-      formAdmin.append("libelle", formDataAdmin.libelle)
-      formAdmin.append("description", formDataAdmin.description)
-      formAdmin.append("username", formDataAdmin.username)
-      formAdmin.append("montant", formDataAdmin.montant.toString())
-      formAdmin.append("contact", formDataAdmin.contact.toString())
+      formAdmin.append("libelle", data.libelle)
+      formAdmin.append("description", data.description)
+      formAdmin.append("username", formDataAdmin.username || "")
+      formAdmin.append("montant", String(data.montant))
+      formAdmin.append("contact", String(data.contact).replace(/\s+/g, ''))
       formDataAdmin.categorieLibelle.forEach(cat => {
         formAdmin.append("categorieLibelles", cat)
       });
@@ -80,10 +80,10 @@ const PageCreationService = () => {
     }
     else {
       const form = new FormData()
-      form.append("libelle", formData.libelle)
-      form.append("description", formData.description)
-      form.append("montant", formData.montant.toString())
-      form.append("contact", formData.contact.toString())
+      form.append("libelle", data.libelle)
+      form.append("description", data.description)
+      form.append("montant", String(data.montant))
+      form.append("contact", String(data.contact).replace(/\s+/g, ''))
       formData.categorieLibelle.forEach(cat => {
         form.append("categorieLibelles", cat)
       });
@@ -131,8 +131,8 @@ const PageCreationService = () => {
       toast.success("Le service a été créé avec succès pour cet utilisateur");
       window.location.reload();
     }
-    if (errorCreation) toast.error("Votre création de service n'a pas pu être prise en compte, veuillez réessayer...")
-    if (errorCreationAdmin) toast.error("Le service n'a pas pu être créé pour cet utilisateur, veuillez réessayer...")
+    if (errorCreation) toast.error(errorCreation)
+    if (errorCreationAdmin) toast.error(errorCreationAdmin)
   }, [successCreation, successCreationAdmin, errorCreation, errorCreationAdmin])
 
   return (

@@ -84,8 +84,6 @@ const PageProfil = () => {
     setButtonActive(false);
   };
 
-  console.log(user)
-
   useEffect(() => {
     if (successUpdateUser) {
       toast.success(tx('profile.updatedSuccess', 'Vos informations ont ete mises a jour avec succes!'))

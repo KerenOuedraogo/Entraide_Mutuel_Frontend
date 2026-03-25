@@ -7,8 +7,6 @@ const PageServicesProposes = () => {
 
   const { servProposes, errorServProposes } = useListServPropose();
 
-  console.log(servProposes);
-
   const role = sessionStorage.getItem("role");
 
   return (

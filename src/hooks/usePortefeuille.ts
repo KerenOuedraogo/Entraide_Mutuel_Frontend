@@ -18,7 +18,7 @@ export const useGetSolde = (motDePasse: string | null) => {
       setErrorMessageGetSolde(null);
 
       try {
-        const response = await axiosInstance.get(`/yennenga-wallet/balance/${motDePasse}`);
+        const response = await axiosInstance.post(`/yennenga-wallet/balance`, { password: motDePasse });
         setSolde(response.data);
         
       } catch (err: any) {
@@ -26,7 +26,7 @@ export const useGetSolde = (motDePasse: string | null) => {
 
         if (axios.isAxiosError(err) && err.response) {
           setErrorMessageGetSolde(
-            err.response.data?.debugMessage || "Erreur lors de la récupération du solde"
+            err.response.data?.debugMessage || err.response.data?.message || "Erreur lors de la récupération du solde"
           );
         } else {
           setErrorMessageGetSolde("Erreur inattendue");
@@ -51,7 +51,7 @@ export const useVerifyWalletPassword = () => {
     setErrorVerifyWalletPassword(null);
 
     try {
-      await axiosInstance.get(`/yennenga-wallet/balance/${motDePasse}`);
+      await axiosInstance.post(`/yennenga-wallet/balance`, { password: motDePasse });
       return true;
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response) {
@@ -85,7 +85,6 @@ export const useChangePassword = ()=>{
       setSuccessChangePassword(response.data);
     } catch (err: any) {
       setErrorChangePassword(err.message || "Erreur lors du changement de mot de passe");
-      console.log(err);
     }
   }
 
@@ -211,7 +210,7 @@ export const useRechargeCompte = () =>{
   const rechargeCompte = async(montant) =>{
     setLoadingRecharge(true)
     try {
-      const response = await axiosInstance.post("/yennenga-wallet/recharges", montant);
+      const response = await axiosInstance.post("/yennenga-wallet/recharges", {montant});
       setSuccessRecharge(response.data)
     } catch (err:any) {
       setErrorRecharge(err.message || "Erreur lors de la recharge")

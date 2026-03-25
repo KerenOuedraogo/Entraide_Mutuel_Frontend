@@ -40,6 +40,7 @@ export const useListSignal = (serviceId:string|number) =>{
   const [errorListSignal, setErrorListSignal] = useState<string|null>(null)
 
   useEffect(()=>{
+    if (!serviceId) return;
     const getListSignal = async() =>{
       try {
         const response = await axiosInstance.get(`/Alert-Service/${serviceId}`)
@@ -59,6 +60,7 @@ export const useListNote = (serviceId:string|number) =>{
   const [errorListNote, setErrorListNote] = useState<string|null>(null)
 
    useEffect(()=>{
+    if (!serviceId) return;
     const getListNote = async() =>{
       try {
         const response = await axiosInstance.get(`/Evaluate/${serviceId}`)

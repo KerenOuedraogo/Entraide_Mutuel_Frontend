@@ -14,7 +14,6 @@ export const useGetYennenga = () => {
         setErrorGetYennenga(
           err.message || "Erreur lors de l'affichage de la valeur du yennenga"
         );
-        console.log(err);
       }
     };
     getValeurYennenga();
@@ -35,7 +34,6 @@ export const useUpdateYennenga = () => {
       setErrorUpdateYennenga(
         err.message || "Erreur lors de la modification de la valeur du Yennenga"
       );
-      console.log(err);
     }
   };
 
@@ -53,7 +51,6 @@ export const useGetYennengaHist = () => {
         setHistoriqueYennenga(response.data);
       } catch (err: any) {
         setErrorHistorique(err.message || "Erreur lors d'affichage de yenenga");
-        console.log(err);
       }
     };
     getHistorique();

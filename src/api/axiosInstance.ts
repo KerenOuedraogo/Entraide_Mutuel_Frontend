@@ -17,9 +17,6 @@ axiosInstance.interceptors.request.use(
     const token = sessionStorage.getItem("token"); // ou sessionStorage si tu préfères
     if (token) {
       config.headers.Authorization = `Bearer ${token.toString()}`;
-      console.log("Token ajouté à la requete: ", token);
-    } else {
-      console.warn("Aucun token trouvé pour la requete");
     }
     return config;
   },

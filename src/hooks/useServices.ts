@@ -17,7 +17,6 @@ export const useListService = () => {
 
       } catch (err:any) {
         setErrorListServ(err.message || "Erreur lors de l'affichage de la liste des services");
-        console.log(err)
       } finally {
         setLoadingListServ(false);
       }
@@ -44,7 +43,6 @@ export const useListServiceEnAttente = () => {
         setListServEnAttente(response.data);
       } catch (err:any) {
         setErrorListServEnAttente(err.message || "Erreur lors de l'affichage de la liste des services");
-        console.log(err)
       } finally {
         setLoadingListServEnAttente(false);
       }
@@ -72,7 +70,6 @@ export const useListServParCateg = (libelle:string) => {
         setListServCateg(response.data);
       } catch (err: any) {
         setError(err.message || "Erreur lors de l'affichage de la liste des services par categorie");
-        console.log(err);
       } finally {
         setLoading(false);
       }
@@ -98,7 +95,6 @@ export const useFindServById = (id:number) => {
         setServById(response.data);
       } catch (err: any) {
         setErrorServById(err.message || "Erreur lors de l'affichage du service");
-        console.log(err);
       } finally {
         setLoadingServById(false);
       }
@@ -129,8 +125,7 @@ export const useCreateService = () => {
       });
       setSuccessCreation(response.data);
     } catch (err: any) {
-      setErrorCreation(err.message || "Erreur lors de la creation du service");
-      console.log(err)
+      setErrorCreation(err.response?.data?.message || err.response?.data?.debugMessage || err.message || "Erreur lors de la creation du service");
     } finally {
       setLoadingCreateService(false);
     }
@@ -153,7 +148,6 @@ export const useDeleteService =()=>{
       setSuccessDelete(response.data)
     } catch (err: any) {
       setErrorDelete(err.message || "Erreur lors de la suppression")
-      console.log(err)
     } finally {
       setLoadingDelete(false);
     }
@@ -180,8 +174,7 @@ export const useCreateServiceAdmin = () => {
       });
       setSuccessCreationAdmin(response.data);
     } catch (err: any) {
-      setErrorCreationAdmin(err.message || "Erreur lors de la creation du service");
-      console.log(err)
+      setErrorCreationAdmin(err.response?.data?.message || err.response?.data?.debugMessage || err.message || "Erreur lors de la creation du service");
     } finally {
       setLoadingCreateServiceAdmin(false);
     }
@@ -227,7 +220,6 @@ export const useListServRendu = () =>{
         setServRendus(response.data);
       } catch (err:any) {
         setErrorServRendus(err.message || "Erreur lors de l'affichage de la liste de services rendus");
-        console.log(err);
       }
     }
     listServRendus()
@@ -247,7 +239,6 @@ export const useListServDemande = () =>{
         setServDemandes(response.data);
       } catch (err:any) {
         setErrorServDemandes(err.message || "Erreur lors de l'affichage de la liste de services demandés");
-        console.log(err);
       }
     }
     listServDemandes()
@@ -267,7 +258,6 @@ export const useListServPropose = () =>{
         setServProposes(response.data);
       } catch (err:any) {
         setErrorServProposes(err.message || "Erreur lors de l'affichage de la liste de services demandés");
-        console.log(err);
       }
     }
     listServProposes()
@@ -282,7 +272,7 @@ export const useDemanderService = () =>{
 
   const demanderService = async(infoService) =>{
     try {
-      const response = await axiosInstance.post("", infoService)
+      const response = await axiosInstance.post("/services/requests", infoService)
       setSuccessDemandeServ(response.data)
     } catch (err:any) {
       setErrorDemandeServ(err.message || "Erreur lors de la demande du service")
@@ -297,11 +287,13 @@ export const useValidateServ = () =>{
   const [errorValidate, setErrorValidate] = useState<string|null>(null)
 
   const validateService = async(idService:string|number) =>{
+    setSuccessValidate(null)
+    setErrorValidate(null)
     try {
       const response = await axiosInstance.patch(`/services/${idService}/validate-offer`)
       setSuccessValidate(response.data)
     } catch (err:any) {
-      setErrorValidate(err.message||"Erreur lors de la validation du service")
+      setErrorValidate(err.response?.data?.message||"Erreur lors de la validation du service")
     }
   }
   
@@ -312,12 +304,14 @@ export const useDenyServ = () =>{
   const [successDeny, setSuccessDeny] = useState<string|null>(null)
   const [errorDeny, setErrorDeny] = useState<string|null>(null)
 
-  const denyService = async(idService:string|number, motif:string) =>{
+  const denyService = async(idService:string|number, motif:any) =>{
+    setSuccessDeny(null)
+    setErrorDeny(null)
     try {
       const response = await axiosInstance.patch(`/services/${idService}/deny-offer`, motif)
       setSuccessDeny(response.data)
     } catch (err:any) {
-      setErrorDeny(err.message||"Erreur lors du rejet du service")
+      setErrorDeny(err.response?.data?.message||"Erreur lors du rejet du service")
     }
   }
   
@@ -336,7 +330,6 @@ export const useListTopServ = () =>{
         setTopServices(response.data);
       } catch (err:any) {
         setErrorTopServices(err.message || "Erreur lors de l'affichage de la liste de services à la une");
-        console.log(err);
       }
     }
     listTopServ()

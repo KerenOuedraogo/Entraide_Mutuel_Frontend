@@ -70,8 +70,6 @@ const PageNotifications = () => {
     }
   };
 
-  console.log(sortedNotifications)
-
   return (
     <div className="min-h-screen p-5 flex flex-col gap-4 overflow-y-auto scroll-smooth">
       {/* Menu selon le rôle */}

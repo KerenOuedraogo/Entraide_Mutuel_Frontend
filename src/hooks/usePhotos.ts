@@ -19,7 +19,6 @@ export const useSetAvatar = () => {
       
     } catch (err: any) {
       setErrorSetAvatar(err.message || "Erreur lors de l'upload de la photo de profil");
-      console.log(err);
     }
   };
   return { setAvatar, successSetAvatar, errorSetAvatar };

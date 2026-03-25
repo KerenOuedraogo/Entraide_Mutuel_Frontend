@@ -30,7 +30,6 @@ export default function ChangeAvatar() {
   const handleDelete = () => {
     // Logique pour supprimer la photo ici
     deleteAvatar()
-    console.log("Suppression de la photo");
   };
 
   React.useEffect(()=>{

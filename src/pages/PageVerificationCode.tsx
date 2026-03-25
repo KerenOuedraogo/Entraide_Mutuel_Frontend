@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { useVerifyUserCode } from "../hooks/useUtilisateurs";
 import toast from "react-hot-toast";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const PageVerificationCode = () => {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -15,9 +16,8 @@ const PageVerificationCode = () => {
       return;
     }
     setError("");
+    setIsSubmitting(true);
     verifyUserCode(code)
-    console.log("Code soumis :", code);
-    setCode("")
   };
   const {verifyUserCode, userEmailResponse, errorVerifyUserCode, errorMessVerifyUserCode} = useVerifyUserCode()
 
@@ -32,10 +32,15 @@ const PageVerificationCode = () => {
       toast.success("Code reçu avec succès")
       navigate("/nouveau-mot-de-passe")
     }
-    if (errorVerifyUserCode) toast.error("Une erreur est survenue, veuillez réessayer...")
-   if (errorMessVerifyUserCode) toast.error("Une erreur est survenue, veuillez réessayer...")
+    if (errorVerifyUserCode) {
+      setIsSubmitting(false);
+      toast.error("Une erreur est survenue, veuillez réessayer...")
+    }
+    if (errorMessVerifyUserCode) {
+      setIsSubmitting(false);
+      toast.error(errorMessVerifyUserCode)
+    }
   }, [userEmailResponse, navigate, errorVerifyUserCode, errorMessVerifyUserCode])
-  console.log(userEmailResponse)
 
 
   return (
@@ -61,8 +66,8 @@ const PageVerificationCode = () => {
               className="input input-bordered w-full text-center text-lg tracking-widest"
             />
             {error && <p className="text-red-500 text-sm">{error}</p>}
-            <button type="submit" className="btn btn-secondary w-full">
-              Vérifier le code
+            <button type="submit" className="btn btn-secondary w-full" disabled={isSubmitting}>
+              {isSubmitting ? "Vérification..." : "Vérifier le code"}
             </button>
           </form>
 

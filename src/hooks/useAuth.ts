@@ -33,9 +33,6 @@ export const useAuth = () => {
         normalizedRole === 'user' ||
         normalizedRole === 'role_user';
 
-      console.log(response);
-      console.log(response.data);
-
       if (loginAs === 'Admin' && !isAdminRole) {
         setErrorMessageLoginUser("Ce compte n'a pas les droits administrateur");
         return;
@@ -58,8 +55,6 @@ export const useAuth = () => {
 
     } catch (err: any) {
       const status = err?.response?.status;
-
-      console.log(status)
 
       if (status === 401) {
         setErrorMessageLoginUser("Email ou mot de passe incorrect");

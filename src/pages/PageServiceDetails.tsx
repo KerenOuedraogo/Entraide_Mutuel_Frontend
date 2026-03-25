@@ -153,7 +153,7 @@ const PageServiceDetails = () => {
                 <img src={photoService} alt={servById.libelle} className='w-full h-full object-cover rounded-2xl' />
               ) : (
                 <div className='w-full h-full bg-gray-200 flex items-center justify-center text-gray-500 text-sm rounded-2xl'>
-                  Chargement...
+                  Aucune photo
                 </div>
               )}
             </div>
@@ -222,7 +222,7 @@ const PageServiceDetails = () => {
                   <p className="py-4 text-sm md:text-base text-center">Etes-vous sûr de vouloir effectuer cette action? <br /> Le somme de {servById.montant} Yennenga sera déduite <br className='md:hidden' /> de votre solde.</p>
                   <div className="modal-action">
                     <form method="dialog" className='flex w-full justify-between gap-3 px-7'>
-                      <button className='btn btn-sm md:btn-md btn-success w-1/3 text-base-100' onClick={() => { requestService(servById.montant) }}>Demander</button>
+                      <button className='btn btn-sm md:btn-md btn-success w-1/3 text-base-100' onClick={() => { requestService({idService: servById.id, montant: servById.montant}) }}>Demander</button>
                       {/* if there is a button in form, it will close the modal */}
                       <button className="btn btn-sm md:btn-md btn-error w-1/3 text-base-100">Annuler</button>
                     </form>

@@ -80,7 +80,8 @@ const PageModifierUtilisateurAdmin = () => {
   }, [userData, reset]);
 
   const onSubmit = (values: any) => {
-    updateUserByAdmin(userId, values);
+    const { role, ...rest } = values;
+    updateUserByAdmin(userId, { ...rest, roleName: role });
   };
 
   useEffect(() => {
@@ -98,21 +99,21 @@ const PageModifierUtilisateurAdmin = () => {
 
   useEffect(() => {
     if (successDesactivate) {
-      toast.success('Compte desactive avec succes');
+      toast.success('Compte desactive avec succes', { id: 'deactivate-success' });
       setIsActive(false);
     }
 
     if (errorDesactivate) {
-      toast.error('Erreur lors de la desactivation du compte');
+      toast.error('Erreur lors de la desactivation du compte', { id: 'deactivate-error' });
     }
 
     if (successActivate) {
-      toast.success('Compte active avec succes');
+      toast.success('Compte active avec succes', { id: 'activate-success' });
       setIsActive(true);
     }
 
     if (errorActivate) {
-      toast.error('Erreur lors de l activation du compte');
+      toast.error('Erreur lors de l activation du compte', { id: 'activate-error' });
     }
   }, [successDesactivate, errorDesactivate, successActivate, errorActivate]);
 

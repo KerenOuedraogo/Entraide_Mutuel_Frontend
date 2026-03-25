@@ -51,17 +51,17 @@ const PageGestionUsers = () => {
   const inactiveUsers = totalUsers - activeUsers;
 
   useEffect(()=>{
-    if (errorDesactivate) toast.error("Une erreur est survenue lors de la désactivation du compte")
-    if (errorActivate) toast.error("Une erreur est survenue lors de l'activation du compte")
+    if (errorDesactivate) toast.error("Une erreur est survenue lors de la désactivation du compte", { id: 'deactivate-error' })
+    if (errorActivate) toast.error("Une erreur est survenue lors de l'activation du compte", { id: 'activate-error' })
     if (successActivate && actionUserId !== null) {
-      toast.success("Le compte a été activé avec succès")
+      toast.success("Le compte a été activé avec succès", { id: 'activate-success' })
       setUsersState((prev) =>
         prev.map((u) => (u.id === actionUserId ? { ...u, actif: true } : u))
       );
       setActionUserId(null);
     }
     if (successDesactivate && actionUserId !== null) {
-      toast.success("Le compte a été désactivé avec succès")
+      toast.success("Le compte a été désactivé avec succès", { id: 'deactivate-success' })
       setUsersState((prev) =>
         prev.map((u) => (u.id === actionUserId ? { ...u, actif: false } : u))
       );
