@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDeleteService, useFindServById } from '../hooks/useServices';
-import { ChevronDown, ChevronUp, Circle, CircleDollarSign, CircleUserRound, Handshake, HelpingHand, Home, MessageCircleHeart, RadioTower, ScrollText, Settings, ShieldAlert, Trash2, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Circle, CircleDollarSign, CircleUserRound, Handshake, HelpingHand, Home, MessageCircleHeart, MessageSquare, RadioTower, ScrollText, Settings, ShieldAlert, Trash2, X } from 'lucide-react';
 import Menu from '../components/Menu';
 import { useGetPhotoServ } from '../hooks/usePhotos';
 import MenuAdmin from '../components/MenuAdmin';
@@ -21,7 +21,7 @@ const PageServiceDetails = () => {
 
   const idAsNumber = Number(id);
 
-  const { servById } = useFindServById(idAsNumber);
+  const { servById, loadingServById, errorServById } = useFindServById(idAsNumber);
 
   const { photoService } = useGetPhotoServ(servById.photo)
 
@@ -143,6 +143,24 @@ const PageServiceDetails = () => {
         {role === 'Utilisateur' && <Menu />}
         {/**================================== FIN DU MENU RESPONSIVE COMPLET ================================= */}
 
+        {loadingServById && (
+          <div className='mt-18 md:mt-32 flex justify-center items-center h-64'>
+            <span className='loading loading-spinner loading-lg text-primary'></span>
+          </div>
+        )}
+
+        {errorServById && !loadingServById && (
+          <div className='mt-18 md:mt-32 flex justify-center items-center h-64'>
+            <div className='text-center text-error'>
+              <p className='text-lg font-semibold'>Impossible de charger le service</p>
+              <p className='text-sm'>{errorServById}</p>
+              <button className='btn btn-sm btn-primary mt-4' onClick={() => navigate(-1)}>Retour</button>
+            </div>
+          </div>
+        )}
+
+        {!loadingServById && !errorServById && servById.id && (
+        <>
         {/**====================================== BODY ======================================== */}
 
         <div className='mt-18 md:mt-32 md:pl-25 md:flex md:flex-col justify-center h-full items-center'>
@@ -195,6 +213,20 @@ const PageServiceDetails = () => {
                       }}>
                       Signaler
                     </button>
+                    {servById.idVendeur && (
+                      <button className='btn btn-sm md:btn-md btn-info bg-base-100 rounded-xl p-2 text-info md:w-28'
+                        onClick={() => {
+                          navigate('/messagerie', {
+                            state: {
+                              startConversationWith: servById.idVendeur,
+                              serviceContext: servById.libelle
+                            }
+                          });
+                        }}>
+                        <MessageSquare size={16} />
+                        Contacter
+                      </button>
+                    )}
                   </div>
 
                   <button className='flex justify-between btn md:btn-lg btn-accent'
@@ -347,6 +379,8 @@ const PageServiceDetails = () => {
         </div>
 
         {/**==================================================================================== */}
+        </>
+        )}
       </div>
     </>
   )

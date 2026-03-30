@@ -1,4 +1,5 @@
-import { useState, useEffect, type ChangeEvent } from 'react';
+import { useState, useEffect, useRef, type ChangeEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import {
   useConversations,
@@ -30,7 +31,8 @@ const QUICK_EMOJIS = ['😀', '😂', '😍', '🙏', '🔥', '👍', '🎉', '�
 
 export const PageMessaging = () => {
   const { t: tx } = useLanguage();
-  const userId = sessionStorage.getItem('userId') || 'user1';
+  // Use personneId for messaging (matches Personnes.id used by backend & idVendeur)
+  const userId = sessionStorage.getItem('personneId') || sessionStorage.getItem('userId') || 'user1';
   const [selectedConversation, setSelectedConversation] = useState<ConversationWithDetails | null>(
     null
   );
@@ -57,11 +59,36 @@ export const PageMessaging = () => {
   const { results: searchResults, search } = useSearchMessaging();
   const { archiveConversation, unarchiveConversation } = useArchiveConversation();
   const { startConversation } = useStartConversation();
+  const location = useLocation();
+  const autoStartHandled = useRef(false);
 
   // Load conversations on mount
   useEffect(() => {
     fetchConversations(showArchived);
   }, [showArchived, fetchConversations]);
+
+  // Auto-start conversation when arriving from service detail page
+  useEffect(() => {
+    if (autoStartHandled.current) return;
+    const state = location.state as { startConversationWith?: number; serviceContext?: string } | null;
+    if (state?.startConversationWith) {
+      autoStartHandled.current = true;
+      const startAutoConversation = async () => {
+        const conv = await startConversation(String(state.startConversationWith));
+        if (conv) {
+          setSelectedConversation(conv as ConversationWithDetails);
+          setIsMobileChatOpen(true);
+          if (state.serviceContext) {
+            setMessageInput(`Bonjour, je suis intéressé(e) par votre service : ${state.serviceContext}`);
+          }
+          fetchConversations(showArchived);
+        }
+      };
+      startAutoConversation();
+      // Clear state to avoid re-trigger
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   // Load messages when conversation is selected
   useEffect(() => {

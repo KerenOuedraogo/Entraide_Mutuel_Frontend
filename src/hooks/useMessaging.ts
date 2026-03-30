@@ -2,137 +2,13 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import axiosInstance from '../api/axiosInstance';
 import { Message, Conversation, ConversationWithDetails, TypingIndicator, OnlineStatus, SearchResult } from '../types/messagingType';
 import toast from 'react-hot-toast';
-import { getRealisticProfilePhoto } from '../utils/profilePhoto';
+import axios from 'axios';
 
-// MOCK DATA FOR DEMO (without backend)
-const MOCK_CONVERSATIONS: ConversationWithDetails[] = [
-  {
-    id: '1',
-    participantIds: ['user1', 'user2'],
-    participantNames: ['Moi', 'Alice Martin'],
-    participantAvatars: {},
-    lastMessage: {
-      id: 'msg1',
-      conversationId: '1',
-      senderId: 'user2',
-      senderName: 'Alice Martin',
-      content: 'Oui, je peux vous aider avec ce projet! 👍',
-      createdAt: new Date(Date.now() - 3600000).toISOString(),
-      isRead: true,
-    },
-    lastMessageAt: new Date(Date.now() - 3600000).toISOString(),
-    unreadCount: 0,
-    isArchived: false,
-    createdAt: new Date(Date.now() - 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000).toISOString(),
-    otherParticipant: {
-      id: 'user2',
-      name: 'Alice Martin',
-      avatar: getRealisticProfilePhoto('Alice Martin'),
-      isOnline: true,
-      lastSeen: new Date().toISOString(),
-    },
-  },
-  {
-    id: '2',
-    participantIds: ['user1', 'user3'],
-    participantNames: ['Moi', 'Bob Dupont'],
-    participantAvatars: {},
-    lastMessage: {
-      id: 'msg2',
-      conversationId: '2',
-      senderId: 'user1',
-      senderName: 'Moi',
-      content: 'Merci pour ton aide!',
-      createdAt: new Date(Date.now() - 172800000).toISOString(),
-      isRead: true,
-    },
-    lastMessageAt: new Date(Date.now() - 172800000).toISOString(),
-    unreadCount: 0,
-    isArchived: false,
-    createdAt: new Date(Date.now() - 259200000).toISOString(),
-    updatedAt: new Date(Date.now() - 172800000).toISOString(),
-    otherParticipant: {
-      id: 'user3',
-      name: 'Bob Dupont',
-      avatar: getRealisticProfilePhoto('Bob Dupont'),
-      isOnline: false,
-      lastSeen: new Date(Date.now() - 7200000).toISOString(),
-    },
-  },
-];
-
-const MOCK_MESSAGES: Record<string, Message[]> = {
-  '1': [
-    {
-      id: 'msg1',
-      conversationId: '1',
-      senderId: 'user1',
-      senderName: 'Moi',
-      content: 'Bonjour Alice, as-tu du temps pour m\'aider?',
-      createdAt: new Date(Date.now() - 7200000).toISOString(),
-      isRead: true,
-    },
-    {
-      id: 'msg2',
-      conversationId: '1',
-      senderId: 'user2',
-      senderName: 'Alice Martin',
-      senderAvatar: getRealisticProfilePhoto('Alice Martin'),
-      content: 'Bien sûr! Avec plaisir 😊',
-      createdAt: new Date(Date.now() - 6600000).toISOString(),
-      isRead: true,
-    },
-    {
-      id: 'msg3',
-      conversationId: '1',
-      senderId: 'user1',
-      senderName: 'Moi',
-      content: 'C\'est pour un projet web en React',
-      createdAt: new Date(Date.now() - 5400000).toISOString(),
-      isRead: true,
-    },
-    {
-      id: 'msg4',
-      conversationId: '1',
-      senderId: 'user2',
-      senderName: 'Alice Martin',
-      senderAvatar: getRealisticProfilePhoto('Alice Martin'),
-      content: 'Oui, je peux vous aider avec ce projet! 👍',
-      createdAt: new Date(Date.now() - 3600000).toISOString(),
-      isRead: true,
-    },
-  ],
-  '2': [
-    {
-      id: 'msg5',
-      conversationId: '2',
-      senderId: 'user1',
-      senderName: 'Moi',
-      content: 'Salut Bob, comment ça va?',
-      createdAt: new Date(Date.now() - 259200000).toISOString(),
-      isRead: true,
-    },
-    {
-      id: 'msg6',
-      conversationId: '2',
-      senderId: 'user3',
-      senderName: 'Bob Dupont',
-      senderAvatar: getRealisticProfilePhoto('Bob Dupont'),
-      content: 'Ça va bien, merci! Et toi?',
-      createdAt: new Date(Date.now() - 244800000).toISOString(),
-      isRead: true,
-    },
-    {
-      id: 'msg7',
-      conversationId: '2',
-      senderId: 'user1',
-      senderName: 'Moi',
-      content: 'Merci pour ton aide!',
-      createdAt: new Date(Date.now() - 172800000).toISOString(),
-      isRead: true,
-    },
-  ],
+const getBackendErrorMessage = (err: unknown, fallback: string): string => {
+  if (axios.isAxiosError(err)) {
+    return err.response?.data?.message || err.response?.data?.error || err.message || fallback;
+  }
+  return fallback;
 };
 
 export const useConversations = () => {
@@ -149,13 +25,9 @@ export const useConversations = () => {
       });
       setConversations(response.data.data || []);
     } catch (err) {
-      // FALLBACK: Use mock data when API is not available
-      console.warn('API not available, using mock data');
-      const filtered = includeArchived
-        ? MOCK_CONVERSATIONS.filter(c => c.isArchived)
-        : MOCK_CONVERSATIONS.filter(c => !c.isArchived);
-      setConversations(filtered);
-      setError(null); // Don't show error for demo
+      console.error('Erreur lors du chargement des conversations:', err);
+      setError(getBackendErrorMessage(err, 'Erreur lors du chargement des conversations'));
+      setConversations([]);
     } finally {
       setLoading(false);
     }
@@ -179,10 +51,9 @@ export const useMessages = (conversationId: string) => {
       });
       setMessages(response.data.data || []);
     } catch (err) {
-      // FALLBACK: Use mock data when API is not available
-      console.warn('API not available, using mock data for messages');
-      setMessages(MOCK_MESSAGES[conversationId] || []);
-      setError(null); // Don't show error for demo
+      console.error('Erreur lors du chargement des messages:', err);
+      setError(getBackendErrorMessage(err, 'Erreur lors du chargement des messages'));
+      setMessages([]);
     } finally {
       setLoading(false);
     }
@@ -219,34 +90,16 @@ export const useSendMessage = () => {
         setLoading(true);
         setError(null);
         const response = await axiosInstance.post('/messages/send', {
-          conversationId,
+          conversationId: Number(conversationId),
           content: content.trim(),
         });
         return response.data.data || null;
       } catch (err) {
-        // FALLBACK: Create mock message when API is not available
-        console.warn('API not available, creating mock message');
-        const mockMessage: Message = {
-          id: `msg_${Date.now()}`,
-          conversationId,
-          senderId: 'user1',
-          senderName: 'Moi',
-          content: content.trim(),
-          createdAt: new Date().toISOString(),
-          isRead: true,
-        };
-        
-        // Add to mock data
-        if (!MOCK_MESSAGES[conversationId]) {
-          MOCK_MESSAGES[conversationId] = [];
-        }
-        MOCK_MESSAGES[conversationId].push(mockMessage);
-        
-        // Save to localStorage
-        localStorage.setItem(`messages_${conversationId}`, JSON.stringify(MOCK_MESSAGES[conversationId]));
-        
-        toast.success('Message envoyé!');
-        return mockMessage;
+        console.error('Erreur lors de l\'envoi du message:', err);
+        const msg = getBackendErrorMessage(err, 'Erreur lors de l\'envoi du message');
+        setError(msg);
+        toast.error(msg);
+        return null;
       } finally {
         setLoading(false);
       }
@@ -270,13 +123,8 @@ export const useOnlineStatus = (userId: string) => {
         const response = await axiosInstance.get(`/users/${userId}/online-status`);
         setStatus(response.data.data || null);
       } catch (err) {
-        // FALLBACK: Use mock online status
-        console.warn('API not available, using mock online status');
-        setStatus({
-          userId,
-          isOnline: Math.random() > 0.5,
-          lastSeen: new Date(Date.now() - Math.random() * 3600000).toISOString(),
-        });
+        // Online status is non-critical, fail silently
+        setStatus(null);
       } finally {
         setLoading(false);
       }
@@ -347,15 +195,9 @@ export const useSearchMessaging = () => {
       });
       setResults(response.data.data || { conversations: [], messages: [] });
     } catch (err) {
-      // FALLBACK: Search in mock data
-      console.warn('API not available, searching in mock data');
-      const queryLower = query.toLowerCase();
-      const conversations = MOCK_CONVERSATIONS.filter(c =>
-        c.otherParticipant.name.toLowerCase().includes(queryLower) ||
-        c.lastMessage?.content.toLowerCase().includes(queryLower)
-      );
-      setResults({ conversations, messages: [] });
-      setError(null);
+      console.error('Erreur lors de la recherche:', err);
+      setError(getBackendErrorMessage(err, 'Erreur lors de la recherche'));
+      setResults({ conversations: [], messages: [] });
     } finally {
       setLoading(false);
     }
@@ -376,14 +218,9 @@ export const useArchiveConversation = () => {
       toast.success('Conversation archivée');
       return true;
     } catch (err) {
-      // FALLBACK: Archive in mock data
-      console.warn('API not available, archiving in mock data');
-      const conversation = MOCK_CONVERSATIONS.find(c => c.id === conversationId);
-      if (conversation) {
-        conversation.isArchived = true;
-      }
-      toast.success('Conversation archivée');
-      return true;
+      console.error('Erreur lors de l\'archivage:', err);
+      toast.error(getBackendErrorMessage(err, 'Erreur lors de l\'archivage'));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -397,14 +234,9 @@ export const useArchiveConversation = () => {
       toast.success('Conversation restaurée');
       return true;
     } catch (err) {
-      // FALLBACK: Unarchive in mock data
-      console.warn('API not available, unarchiving in mock data');
-      const conversation = MOCK_CONVERSATIONS.find(c => c.id === conversationId);
-      if (conversation) {
-        conversation.isArchived = false;
-      }
-      toast.success('Conversation restaurée');
-      return true;
+      console.error('Erreur lors de la restauration:', err);
+      toast.error(getBackendErrorMessage(err, 'Erreur lors de la restauration'));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -423,35 +255,15 @@ export const useStartConversation = () => {
         setLoading(true);
         setError(null);
         const response = await axiosInstance.post('/messages/conversations/start', {
-          participantId,
+          participantId: Number(participantId),
         });
         return response.data.data || null;
       } catch (err) {
-        // FALLBACK: Create conversation in mock data
-        console.warn('API not available, creating mock conversation');
-        const mockConversation: ConversationWithDetails = {
-          id: `conv_${Date.now()}`,
-          participantIds: ['user1', participantId],
-          participantNames: ['Moi', participantId],
-          participantAvatars: {},
-          lastMessage: undefined,
-          lastMessageAt: new Date().toISOString(),
-          unreadCount: 0,
-          isArchived: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          otherParticipant: {
-            id: participantId,
-            name: participantId,
-            avatar: getRealisticProfilePhoto(participantId),
-            isOnline: true,
-            lastSeen: new Date().toISOString(),
-          },
-        };
-        MOCK_CONVERSATIONS.push(mockConversation);
-        MOCK_MESSAGES[mockConversation.id] = [];
-        toast.success('Conversation démarrée!');
-        return mockConversation;
+        console.error('Erreur lors du démarrage de la conversation:', err);
+        const msg = getBackendErrorMessage(err, 'Erreur lors du démarrage de la conversation');
+        setError(msg);
+        toast.error(msg);
+        return null;
       } finally {
         setLoading(false);
       }

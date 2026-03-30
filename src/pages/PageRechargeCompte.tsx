@@ -56,7 +56,7 @@ const PageRechargeCompte = () => {
       return;
     }
 
-    rechargeCompte(formDataMontant);
+    rechargeCompte(formDataMontant.montant);
     setWalletPassword('');
     (document.getElementById('validation_password_recharge') as HTMLDialogElement).close();
   };

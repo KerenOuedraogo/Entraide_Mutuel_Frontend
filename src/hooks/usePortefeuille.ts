@@ -1,45 +1,40 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import axiosInstance from "../api/axiosInstance";
 import axios from "axios";
 
 
-export const useGetSolde = (motDePasse: string | null) => {
+export const useGetSolde = () => {
   const [solde, setSolde] = useState<number | null>(null);
   const [loadingGetSolde, setLoadingGetSolde] = useState(false);
   const [errorGetSolde, setErrorGetSolde] = useState(false);
   const [errorMessageGetSolde, setErrorMessageGetSolde] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!motDePasse) return; // Ne rien faire si pas encore de mot de passe
+  const getSolde = async (motDePasse: string): Promise<boolean> => {
+    setLoadingGetSolde(true);
+    setErrorGetSolde(false);
+    setErrorMessageGetSolde(null);
 
-    const getSolde = async () => {
-      setLoadingGetSolde(true);
-      setErrorGetSolde(false);
-      setErrorMessageGetSolde(null);
+    try {
+      const response = await axiosInstance.post(`/yennenga-wallet/balance`, { password: motDePasse });
+      setSolde(response.data);
+      return true;
+    } catch (err: any) {
+      setErrorGetSolde(true);
 
-      try {
-        const response = await axiosInstance.post(`/yennenga-wallet/balance`, { password: motDePasse });
-        setSolde(response.data);
-        
-      } catch (err: any) {
-        setErrorGetSolde(true);
-
-        if (axios.isAxiosError(err) && err.response) {
-          setErrorMessageGetSolde(
-            err.response.data?.debugMessage || err.response.data?.message || "Erreur lors de la récupération du solde"
-          );
-        } else {
-          setErrorMessageGetSolde("Erreur inattendue");
-        }
-      } finally {
-        setLoadingGetSolde(false);
+      if (axios.isAxiosError(err) && err.response) {
+        setErrorMessageGetSolde(
+          err.response.data?.debugMessage || err.response.data?.message || "Erreur lors de la récupération du solde"
+        );
+      } else {
+        setErrorMessageGetSolde("Erreur inattendue");
       }
-    };
+      return false;
+    } finally {
+      setLoadingGetSolde(false);
+    }
+  };
 
-    getSolde();
-  }, [motDePasse]);
-
-  return { solde, errorGetSolde, errorMessageGetSolde, loadingGetSolde };
+  return { solde, errorGetSolde, errorMessageGetSolde, loadingGetSolde, getSolde };
 };
 
 export const useVerifyWalletPassword = () => {

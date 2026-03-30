@@ -21,6 +21,7 @@ export const useAuth = () => {
       const username = response.data.compteUtilisateur.username;
       const userId = response.data.compteUtilisateur.id;
       const role = response.data.compteUtilisateur.role;
+      const personneId = response.data.personneId;
       const normalizedRole = String(role || '').trim().toLowerCase();
       const isAdminRole =
         normalizedRole === 'admin' ||
@@ -43,7 +44,7 @@ export const useAuth = () => {
         return;
       }
 
-      login(token, username, userId, role);
+      login(token, username, userId, role, personneId);
 
       if (isAdminRole) {
         navigate("/tableau-de-bord-admin");

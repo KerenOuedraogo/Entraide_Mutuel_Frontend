@@ -17,7 +17,16 @@ export const useCreateUser = () => {
       const response = await axiosInstance.post("/users/register", utilisateur);
       setSuccess(response.data);
     } catch (err: any) {
-      setError(err.message || "Erreur lors de l'inscription");
+      if (axios.isAxiosError(err)) {
+        setError(
+          err.response?.data?.message ||
+          err.response?.data?.debugMessage ||
+          err.message ||
+          "Erreur lors de l'inscription"
+        );
+      } else {
+        setError(err.message || "Erreur lors de l'inscription");
+      }
     } finally {
       setLoading(false);
     }

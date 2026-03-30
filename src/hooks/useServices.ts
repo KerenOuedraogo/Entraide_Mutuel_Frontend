@@ -83,7 +83,7 @@ export const useListServParCateg = (libelle:string) => {
 
 export const useFindServById = (id:number) => {
   const [servById, setServById] = useState({});
-  const [loadingServById, setLoadingServById] = useState(false);
+  const [loadingServById, setLoadingServById] = useState(true);
   const [errorServById, setErrorServById] = useState<string | null>(null);
 
   useEffect(() => {
@@ -100,7 +100,12 @@ export const useFindServById = (id:number) => {
       }
     };
 
-    if(id) getServById();
+    if(id && !isNaN(id)) {
+      getServById();
+    } else {
+      setLoadingServById(false);
+      setErrorServById("ID de service invalide");
+    }
 
   }, [id]);
 

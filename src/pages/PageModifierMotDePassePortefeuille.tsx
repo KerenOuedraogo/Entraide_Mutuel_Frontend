@@ -95,6 +95,10 @@ const PageModifierMotDePassePortefeuille = () => {
 
   React.useEffect(() => {
     if (successResetWalletPassword) {
+      // Nettoyer le cache du mot de passe portefeuille après réinitialisation
+      sessionStorage.removeItem("passwordVerifiedYennenga");
+      sessionStorage.removeItem("realPasswordYennenga");
+      sessionStorage.removeItem("soldeYennenga");
       toast.success(successResetWalletPassword || 'Mot de passe portefeuille reinitialise avec succes');
       setResetCode('');
       setResetAccessToken(null);

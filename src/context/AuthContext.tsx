@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
  type AuthContextType = {
    isAuthenticated: boolean;
    isLoadingAuth: boolean;
-   login: (token: string, username:string, userId:number, role:string) => void;
+   login: (token: string, username:string, userId:number, role:string, personneId?:number) => void;
    logout: () => void;
  };
 
@@ -25,11 +25,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoadingAuth(false);
   }, []);
 
-  const login = (token: string, username:string, userId:number, role:string) => {
+  const login = (token: string, username:string, userId:number, role:string, personneId?:number) => {
     sessionStorage.setItem("token", token);
     sessionStorage.setItem("username", username);
     sessionStorage.setItem("userId", String(userId));
     sessionStorage.setItem("role", role);
+    if (personneId) {
+      sessionStorage.setItem("personneId", String(personneId));
+    }
     setIsAuthenticated(true);
     
   };

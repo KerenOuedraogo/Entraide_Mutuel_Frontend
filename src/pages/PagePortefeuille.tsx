@@ -18,13 +18,7 @@ const PagePortefeuille = () => {
     return value === key ? fallback : value;
   };
   const [password, setPassword] = useState("");
-  const [submittedPassword, setSubmittedPassword] = useState<string | null>(
-    sessionStorage.getItem("passwordVerifiedYennenga") === "true"
-      ? sessionStorage.getItem("realPasswordYennenga")
-      : null
-  );
-
-  const { solde, errorGetSolde, errorMessageGetSolde, loadingGetSolde } = useGetSolde(submittedPassword);
+  const { solde, errorGetSolde, errorMessageGetSolde, loadingGetSolde, getSolde } = useGetSolde();
   const { valeurYennenga } = useGetYennenga();
   const { listTransaction } = useListTransaction();
   const [period, setPeriod] = useState<7 | 30>(7);
@@ -32,8 +26,26 @@ const PagePortefeuille = () => {
   const username = sessionStorage.getItem("username");
   const id = sessionStorage.getItem("userId");
 
-  const isPasswordVerified = sessionStorage.getItem("passwordVerifiedYennenga") === "true";
+  const [isPasswordVerified, setIsPasswordVerified] = useState(
+    sessionStorage.getItem("passwordVerifiedYennenga") === "true"
+  );
   const [showBalance, setShowBalance] = useState(false);
+
+  // Au chargement, essayer le mot de passe en cache
+  useEffect(() => {
+    const cachedPw = sessionStorage.getItem("passwordVerifiedYennenga") === "true"
+      ? sessionStorage.getItem("realPasswordYennenga")
+      : null;
+    if (cachedPw) {
+      getSolde(cachedPw).then(success => {
+        if (!success) {
+          sessionStorage.setItem("passwordVerifiedYennenga", "false");
+          sessionStorage.removeItem("realPasswordYennenga");
+          setIsPasswordVerified(false);
+        }
+      });
+    }
+  }, []);
 
   // Sauvegarder le solde si valide
   useEffect(() => {
@@ -42,24 +54,7 @@ const PagePortefeuille = () => {
     }
   }, [solde]);
 
-  // Gérer le succès ou l’échec après soumission du mot de passe
-  useEffect(() => {
-    if (submittedPassword) {
-      if (!errorGetSolde && solde !== null && solde !== undefined) {
-        sessionStorage.setItem("realPasswordYennenga", submittedPassword);
-        sessionStorage.setItem("passwordVerifiedYennenga", "true");
-      }
-
-      if (errorGetSolde) {
-        toast.error(tx('wallet.passwordError', 'Mot de passe incorrect ou erreur reseau'), { duration: 3000 });
-        sessionStorage.setItem("passwordVerifiedYennenga", "false");
-        sessionStorage.removeItem("realPasswordYennenga");
-        setSubmittedPassword(null);
-      }
-    }
-  }, [submittedPassword, solde, errorGetSolde]);
-
-  const handleSubmitPassword = (e: React.FormEvent) => {
+  const handleSubmitPassword = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (password.length < 6) {
@@ -67,8 +62,18 @@ const PagePortefeuille = () => {
       return;
     }
 
-    setSubmittedPassword(password);
     (document.getElementById("modal_input_password") as HTMLDialogElement)?.close();
+    const success = await getSolde(password);
+    if (success) {
+      sessionStorage.setItem("realPasswordYennenga", password);
+      sessionStorage.setItem("passwordVerifiedYennenga", "true");
+      setIsPasswordVerified(true);
+    } else {
+      toast.error(tx('wallet.passwordError', 'Mot de passe incorrect ou erreur reseau'), { duration: 3000 });
+      sessionStorage.setItem("passwordVerifiedYennenga", "false");
+      sessionStorage.removeItem("realPasswordYennenga");
+      setIsPasswordVerified(false);
+    }
   };
 
   const filteredTransactions = listTransaction.filter((trans: any) => {
